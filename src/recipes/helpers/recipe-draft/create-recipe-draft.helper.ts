@@ -39,7 +39,7 @@ export async function createRecipeDraftHelper(
 		ingredients.map(async ing => ({
 			productId: ing.productId ? await resolveIngredientProductId(tx, ing.productId) : null,
 			rawProductName: ing.rawProductName ?? null,
-			originalProductName: ing.rawProductName ?? null,
+			// originalProductName: ing.rawProductName ?? null,
 			quantity: ing.quantity ?? null,
 			recipeUnit: ing.recipeUnit ?? null,
 			ingredientNote: ing.ingredientNote ?? null

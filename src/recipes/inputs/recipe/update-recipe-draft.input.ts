@@ -22,40 +22,27 @@ import { CreateRecipeStepInput } from '../step/create-step.input'
 
 @InputType()
 export class UpdateRecipeDraftInput {
-	@Field(() => String, { nullable: true })
-	@IsOptional()
-	@IsString()
-	@Trim()
-	@MaxLength(160)
-	@MinLength(1)
-	@Matches(/^[a-z0-9-]+$/)
-	slug?: string
-
-	@Field(() => String, { nullable: true })
-	@IsOptional()
+	@Field(() => String)
 	@IsString()
 	@Trim()
 	@MinLength(1)
 	@MaxLength(200)
-	title?: string
+	title: string
 
-	@Field(() => String, { nullable: true })
-	@IsOptional()
+	@Field(() => String)
 	@IsString()
 	@Trim()
 	@MinLength(1)
 	@MaxLength(500)
-	description?: string
+	description: string
 
-	@Field(() => Difficulty, { nullable: true })
-	@IsOptional()
+	@Field(() => Difficulty)
 	@IsEnum(Difficulty)
-	difficulty?: Difficulty
+	difficulty: Difficulty
 
-	@Field(() => DishType, { nullable: true })
-	@IsOptional()
+	@Field(() => DishType)
 	@IsEnum(DishType)
-	dishType?: DishType
+	dishType: DishType
 
 	@Field(() => Int, { nullable: true })
 	@IsOptional()
@@ -69,8 +56,7 @@ export class UpdateRecipeDraftInput {
 	@Min(0)
 	calories?: number
 
-	@Field(() => [String], { nullable: true })
-	@IsOptional()
+	@Field(() => [String])
 	@IsArray()
 	@IsString({ each: true })
 	@MinLength(2, { each: true })
@@ -80,7 +66,7 @@ export class UpdateRecipeDraftInput {
 		message: 'Each tag must contain only letters/numbers/spaces/hyphens'
 	})
 	@ArrayMaxSize(20)
-	tags?: string[]
+	tags: string[]
 
 	@Field(() => NutritionFactsInput, { nullable: true })
 	@IsOptional()
@@ -89,22 +75,20 @@ export class UpdateRecipeDraftInput {
 	nutritionFacts?: NutritionFactsInput
 
 	// Ingredients changes
-	@Field(() => [CreateIngredientDraftInput], { nullable: true })
-	@IsOptional()
+	@Field(() => [CreateIngredientDraftInput])
 	@IsArray()
 	@ArrayMinSize(1)
 	@ArrayMaxSize(100)
 	@ValidateNested({ each: true })
 	@Type(() => CreateIngredientDraftInput)
-	ingredients?: CreateIngredientDraftInput[]
+	ingredients: CreateIngredientDraftInput[]
 
 	// Steps changes
-	@Field(() => [CreateRecipeStepInput], { nullable: true })
-	@IsOptional()
+	@Field(() => [CreateRecipeStepInput])
 	@IsArray()
 	@ArrayMinSize(1)
 	@ArrayMaxSize(100)
 	@ValidateNested({ each: true })
 	@Type(() => CreateRecipeStepInput)
-	recipeSteps?: CreateRecipeStepInput[]
+	recipeSteps: CreateRecipeStepInput[]
 }
