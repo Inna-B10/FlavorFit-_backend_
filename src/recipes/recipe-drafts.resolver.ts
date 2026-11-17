@@ -2,19 +2,20 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql'
 import { Role } from 'prisma/generated/enums'
 import { Auth } from 'src/auth/decorators/auth.decorator'
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator'
-import { AdminRecipesService } from './admin-recipes.service'
+import { AdminRecipeDraftsService } from './admin-recipe-drafts.service'
 import { CreateRecipeDraftInput } from './inputs/recipe/create-recipe.input'
 import { RecipeDraftsQueryInput } from './inputs/recipe/get-recipe-drafts-query.input'
 import { UpdateRecipeDraftInput } from './inputs/recipe/update-recipe-draft.input'
+
 import { RecipeDraftModel } from './models/recipe-draft.model'
 import { RecipeDraftsPaginationModel } from './models/recipe-drafts-pagination.model'
-import { RecipesService } from './recipes.service'
+import { RecipeDraftsService } from './recipe-drafts.service'
 
 @Resolver(() => RecipeDraftModel)
 export class RecipeDraftsResolver {
 	constructor(
-		private readonly recipesService: RecipesService,
-		private readonly adminRecipesService: AdminRecipesService
+		private readonly recipeDraftsService: RecipeDraftsService,
+		private readonly adminRecipeDraftsService: AdminRecipeDraftsService
 	) {}
 
 	//* ----------------------------- Create Draft -----------------------------
@@ -25,14 +26,14 @@ export class RecipeDraftsResolver {
 		@CurrentUser('userId') userId: string,
 		@Args('input') input: CreateRecipeDraftInput
 	) {
-		return this.recipesService.createRecipeDraft(userId, input)
+		return this.recipeDraftsService.createRecipeDraft(userId, input)
 	}
 
 	//* ------------------------ Get All Drafts By UserId ------------------------ */
 	@Query(() => [RecipeDraftModel])
 	@Auth()
 	getAllDraftsByUserId(@CurrentUser('userId') userId: string) {
-		return this.recipesService.getAllDraftsByUserId(userId)
+		return this.recipeDraftsService.getAllDraftsByUserId(userId)
 	}
 
 	//* ----------------------------- Get Draft By Id ---------------------------- */
@@ -42,10 +43,10 @@ export class RecipeDraftsResolver {
 		@CurrentUser('userId') userId: string,
 		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string
 	) {
-		return this.recipesService.getDraftById(userId, recipeDraftId)
+		return this.recipeDraftsService.getDraftById(userId, recipeDraftId)
 	}
 
-	//* ---------------------------- Update Draft User --------------------------- */
+	//* ---------------------------- Update Draft - user --------------------------- */
 	@Mutation(() => RecipeDraftModel)
 	@Auth()
 	updateRecipeDraft(
@@ -53,7 +54,7 @@ export class RecipeDraftsResolver {
 		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
 		@Args('input') input: UpdateRecipeDraftInput
 	) {
-		return this.recipesService.updateRecipeDraft(userId, recipeDraftId, input)
+		return this.recipeDraftsService.updateRecipeDraft(userId, recipeDraftId, input)
 	}
 
 	/* ========================================================================== */
@@ -64,13 +65,13 @@ export class RecipeDraftsResolver {
 	@Query(() => RecipeDraftsPaginationModel, { name: 'getAllDrafts' })
 	@Auth(Role.ADMIN)
 	getAllRecipeDraftsAdmin(@Args('input') input: RecipeDraftsQueryInput) {
-		return this.adminRecipesService.getAllRecipeDrafts(input)
+		return this.adminRecipeDraftsService.getAllRecipeDrafts(input)
 	}
 
 	//* ----------------------------- Get Draft By Id ---------------------------- */
 	@Query(() => RecipeDraftModel)
 	@Auth(Role.ADMIN)
 	getDraftByIdAdmin(@Args('recipeDraftId', { type: () => String }) draftId: string) {
-		return this.adminRecipesService.getDraftByIdAdmin(draftId)
+		return this.adminRecipeDraftsService.getDraftByIdAdmin(draftId)
 	}
 }
