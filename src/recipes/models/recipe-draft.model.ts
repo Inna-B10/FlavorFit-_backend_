@@ -10,9 +10,6 @@ export class RecipeDraftModel {
 	@Field()
 	recipeDraftId!: string
 
-	@Field(() => String, { nullable: true })
-	slug?: string
-
 	@Field()
 	title!: string
 

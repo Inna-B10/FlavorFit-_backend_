@@ -5,7 +5,7 @@ import { resolveIngredientProductId } from '../recipe-ingredient-products.helper
 import { assertNoDuplicateProductIds } from '../recipe-ingredient.helper'
 import { buildNutritionData } from '../recipe-nutrition.helper'
 import { normalizeSteps } from '../recipe-steps.helper'
-import { buildTagsConnectOrCreate } from '../recipe-tags'
+import { buildTagsConnectOrCreate } from '../recipe-tags.helper'
 
 type CreatedRecipe = Prisma.RecipeGetPayload<{
 	include: {
@@ -20,6 +20,7 @@ type CreatedRecipe = Prisma.RecipeGetPayload<{
 export async function createRecipeHelper(
 	tx: Prisma.TransactionClient,
 	userId: string,
+	slug: string,
 	input: CreateRecipeInput
 ): Promise<CreatedRecipe> {
 	const { recipeSteps, ingredients, nutritionFacts, tags, ...recipeData } = input
@@ -38,6 +39,7 @@ export async function createRecipeHelper(
 		const recipe = await tx.recipe.create({
 			data: {
 				...recipeData,
+				slug: slug,
 				user: { connect: { userId } },
 				recipeSteps: { create: stepsData },
 				tags: buildTagsConnectOrCreate(tags),
@@ -78,7 +80,7 @@ export async function createRecipeHelper(
 	} catch (e) {
 		// unique constraint for slug
 		rethrowPrismaKnownErrors(e, {
-			slug: recipeData.slug
+			slug: slug
 		})
 	}
 }

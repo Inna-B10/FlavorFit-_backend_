@@ -4,9 +4,10 @@ import { PrismaService } from 'src/prisma/prisma.service'
 import { applyIngredientChanges } from './helpers/recipe-ingredient.helper'
 import { upsertNutritionFacts } from './helpers/recipe-nutrition.helper'
 import { applyStepChanges } from './helpers/recipe-steps.helper'
-import { syncRecipeTags } from './helpers/recipe-tags'
+import { syncRecipeTags } from './helpers/recipe-tags.helper'
 import { buildRecipesWhere, getOrderBy } from './helpers/recipe/build-recipes-query.helper'
 import { createRecipeHelper } from './helpers/recipe/create-recipe.helper'
+import { generateUniqueRecipeSlug } from './helpers/recipe/generate-recipe-slug.helper'
 import { checkRecipeExists, getRecipeFull } from './helpers/recipe/get-recipe.helper'
 import { patchRecipeCore } from './helpers/recipe/update-recipe.helper'
 import { CreateRecipeInput } from './inputs/recipe/create-recipe.input'
@@ -73,13 +74,16 @@ export class RecipesService {
 	}
 
 	//* ------------------------------ Create Recipe ----------------------------- */
-	async createRecipe(userId: string, { ingredients, ...recipeData }: CreateRecipeInput) {
-		return this.prisma.$transaction(tx =>
-			createRecipeHelper(tx, userId, {
+	async createRecipe(userId: string, { ingredients, title, ...recipeData }: CreateRecipeInput) {
+		return this.prisma.$transaction(async tx => {
+			const slug = await generateUniqueRecipeSlug(tx, title)
+
+			return createRecipeHelper(tx, userId, slug, {
 				ingredients,
+				title,
 				...recipeData
 			})
-		)
+		})
 	}
 
 	// 	//* ------------------------------ Update Recipe ----------------------------- */
@@ -103,7 +107,9 @@ export class RecipesService {
 				return getRecipeFull(tx, recipeId)
 			})
 		} catch (e) {
-			rethrowPrismaKnownErrors(e, { slug: input.slug, notFound: { type: 'recipe', id: recipeId } })
+			rethrowPrismaKnownErrors(e, {
+				notFound: { type: 'recipe', id: recipeId }
+			})
 		}
 	}
 }

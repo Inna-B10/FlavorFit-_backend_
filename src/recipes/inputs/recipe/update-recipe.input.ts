@@ -27,15 +27,6 @@ export class UpdateRecipeInput {
 	@IsOptional()
 	@IsString()
 	@Trim()
-	@MaxLength(160)
-	@MinLength(1)
-	@Matches(/^[a-z0-9-]+$/)
-	slug?: string
-
-	@Field(() => String, { nullable: true })
-	@IsOptional()
-	@IsString()
-	@Trim()
 	@MinLength(1)
 	@MaxLength(200)
 	title?: string

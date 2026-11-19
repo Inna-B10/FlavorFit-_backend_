@@ -6,7 +6,7 @@ import { resolveIngredientProductId } from './helpers/recipe-ingredient-products
 import { assertNoDuplicateProductIds } from './helpers/recipe-ingredient.helper'
 import { hasNutrition } from './helpers/recipe-nutrition.helper'
 import { normalizeSteps } from './helpers/recipe-steps.helper'
-import { normalizeTags } from './helpers/recipe-tags'
+import { normalizeTags } from './helpers/recipe-tags.helper'
 import { CreateRecipeDraftInput } from './inputs/recipe/create-recipe.input'
 import { UpdateRecipeDraftInput } from './inputs/recipe/update-recipe-draft.input'
 

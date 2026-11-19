@@ -4,7 +4,7 @@ import { resolveIngredientProductId } from '../recipe-ingredient-products.helper
 import { assertNoDuplicateProductIds } from '../recipe-ingredient.helper'
 import { hasNutrition } from '../recipe-nutrition.helper'
 import { normalizeSteps } from '../recipe-steps.helper'
-import { normalizeTags } from '../recipe-tags'
+import { normalizeTags } from '../recipe-tags.helper'
 
 type CreatedRecipeDraft = Prisma.RecipeDraftGetPayload<{
 	include: {

@@ -2,7 +2,7 @@ import { Prisma } from 'prisma/generated/client'
 import { AdminUpdateRecipeDraftInput } from 'src/recipes/inputs/recipe/admin-update-recipe-draft.input'
 import { hasNutrition } from '../recipe-nutrition.helper'
 import { normalizeSteps } from '../recipe-steps.helper'
-import { normalizeTags } from '../recipe-tags'
+import { normalizeTags } from '../recipe-tags.helper'
 
 export async function replaceRecipeDraftContent(
 	tx: Prisma.TransactionClient,

@@ -89,14 +89,6 @@ export class RecipeBaseInput {
 
 @InputType()
 export class CreateRecipeInput extends RecipeBaseInput {
-	@Field(() => String)
-	@IsString()
-	@Trim()
-	@MaxLength(160)
-	@MinLength(1)
-	@Matches(/^[a-z0-9-]+$/)
-	slug!: string
-
 	@Field(() => [CreateIngredientInput])
 	@IsArray()
 	@ArrayMinSize(1)
@@ -108,15 +100,6 @@ export class CreateRecipeInput extends RecipeBaseInput {
 
 @InputType()
 export class CreateRecipeDraftInput extends RecipeBaseInput {
-	@Field(() => String, { nullable: true })
-	@IsOptional()
-	@IsString()
-	@Trim()
-	@MaxLength(160)
-	@MinLength(1)
-	@Matches(/^[a-z0-9-]+$/)
-	slug?: string
-
 	@Field(() => [CreateIngredientDraftInput])
 	@IsArray()
 	@ArrayMinSize(1)

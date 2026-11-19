@@ -1,6 +1,6 @@
 import { Prisma, RecipeSort } from 'prisma/generated/client'
 import { RecipesQueryInput } from 'src/recipes/inputs/recipe/get-recipes-query.input'
-import { normalizeTags } from '../recipe-tags'
+import { normalizeTags } from '../recipe-tags.helper'
 
 //* ---------------------------------- Where --------------------------------- */
 export const buildRecipesWhere = (input: RecipesQueryInput): Prisma.RecipeWhereInput => {
