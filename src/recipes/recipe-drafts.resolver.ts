@@ -7,6 +7,8 @@ import { CreateRecipeDraftInput } from './inputs/recipe/create-recipe.input'
 import { RecipeDraftsQueryInput } from './inputs/recipe/get-recipe-drafts-query.input'
 import { UpdateRecipeDraftInput } from './inputs/recipe/update-recipe-draft.input'
 
+import { ResolveDraftIngredientInput } from './inputs/ingredient/resolve-draft-ingredient.input'
+import { IngredientDraftModel } from './models/ingredient.model'
 import { RecipeDraftModel } from './models/recipe-draft.model'
 import { RecipeDraftsPaginationModel } from './models/recipe-drafts-pagination.model'
 import { RecipeDraftsService } from './recipe-drafts.service'
@@ -73,5 +75,20 @@ export class RecipeDraftsResolver {
 	@Auth(Role.ADMIN)
 	getDraftByIdAdmin(@Args('recipeDraftId', { type: () => String }) draftId: string) {
 		return this.adminRecipeDraftsService.getDraftByIdAdmin(draftId)
+	}
+
+	//* ------------------------ Resolve Draft Ingredient ------------------------ */
+	@Mutation(() => IngredientDraftModel)
+	@Auth(Role.ADMIN)
+	resolveDraftIngredient(
+		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
+		@Args('ingredientDraftId', { type: () => String }) ingredientDraftId: string,
+		@Args('input') input: ResolveDraftIngredientInput
+	) {
+		return this.adminRecipeDraftsService.resolveDraftIngredient(
+			recipeDraftId,
+			ingredientDraftId,
+			input
+		)
 	}
 }
