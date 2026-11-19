@@ -1,9 +1,9 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql'
-import { RecipeDraftModel } from './recipe-draft.model'
+import { AdminRecipeDraftModel, RecipeDraftModel } from './recipe-draft.model'
 
 @ObjectType()
 export class RecipeDraftsPaginationModel {
-	@Field(() => [RecipeDraftModel])
+	@Field(() => [AdminRecipeDraftModel])
 	items!: RecipeDraftModel[]
 
 	@Field(() => Int)

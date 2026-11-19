@@ -16,12 +16,16 @@ model RecipeDraft {
 
   status RecipeDraftStatus @default(PENDING)
 
-  reviewNote String?   @map("review_note")
-  reviewedAt DateTime? @map("reviewed_at")
+  reviewNoteUpdatedAt DateTime? @map("review_note_updated_at")
+  reviewNoteUpdatedBy String?   @map("review_note_updated_by")
+  reviewNoteEditor    User?     @relation("ReviewNoteEditor", fields: [reviewNoteUpdatedBy], references: [userId])
 
   // reviewer
   reviewedBy String? @map("reviewed_by")
   reviewer   User?   @relation("RecipeDraftReviewer", fields: [reviewedBy], references: [userId])
+
+  reviewNote String?   @map("review_note")
+  reviewedAt DateTime? @map("reviewed_at")
 
   // author
   userId String @map("user_id")
@@ -53,7 +57,7 @@ model IngredientDraft {
   productId String?  @map("product_id")
   product   Product? @relation(fields: [productId], references: [productId])
 
-  rawProductName String? @map("raw_product_name") // предложенное имя от пользователя
+  rawProductName      String? @map("raw_product_name") // предложенное имя от пользователя
   originalProductName String? @map("original_product_name") // это копия rawProductName,остается после модерации
 
   recipeDraftId String      @map("recipe_draft_id")

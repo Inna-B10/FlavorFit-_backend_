@@ -8,8 +8,10 @@ import { RecipeDraftsQueryInput } from './inputs/recipe/get-recipe-drafts-query.
 import { UpdateRecipeDraftInput } from './inputs/recipe/update-recipe-draft.input'
 
 import { ResolveDraftIngredientInput } from './inputs/ingredient/resolve-draft-ingredient.input'
+import { AdminUpdateRecipeDraftInput } from './inputs/recipe/admin-update-recipe-draft.input'
+import { RejectRecipeDraftInput } from './inputs/recipe/reject-recipe-draft.input'
 import { IngredientDraftModel } from './models/ingredient.model'
-import { RecipeDraftModel } from './models/recipe-draft.model'
+import { AdminRecipeDraftModel, RecipeDraftModel } from './models/recipe-draft.model'
 import { RecipeDraftsPaginationModel } from './models/recipe-drafts-pagination.model'
 import { RecipeDraftsService } from './recipe-drafts.service'
 
@@ -71,10 +73,22 @@ export class RecipeDraftsResolver {
 	}
 
 	//* ----------------------------- Get Draft By Id ---------------------------- */
-	@Query(() => RecipeDraftModel)
+	@Query(() => AdminRecipeDraftModel)
 	@Auth(Role.ADMIN)
 	getDraftByIdAdmin(@Args('recipeDraftId', { type: () => String }) draftId: string) {
 		return this.adminRecipeDraftsService.getDraftByIdAdmin(draftId)
+	}
+
+	//* ------------------------------ Update Draft ------------------------------ */
+	@Mutation(() => AdminRecipeDraftModel, {
+		name: 'updateRecipeDraftAdmin'
+	})
+	@Auth(Role.ADMIN)
+	updateRecipeDraftAdmin(
+		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
+		@Args('input') input: AdminUpdateRecipeDraftInput
+	) {
+		return this.adminRecipeDraftsService.updateRecipeDraftAdmin(recipeDraftId, input)
 	}
 
 	//* ------------------------ Resolve Draft Ingredient ------------------------ */
@@ -90,5 +104,29 @@ export class RecipeDraftsResolver {
 			ingredientDraftId,
 			input
 		)
+	}
+
+	//* ---------------------------- Update ReviewNote --------------------------- */
+	@Mutation(() => AdminRecipeDraftModel)
+	@Auth(Role.ADMIN)
+	updateReviewNote(
+		@CurrentUser('userId') userId: string,
+		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
+		@Args('reviewNote', { type: () => String }) reviewNote: string
+	) {
+		return this.adminRecipeDraftsService.updateReviewNote(recipeDraftId, reviewNote, userId)
+	}
+
+	//* --------------------------- Reject Recipe Draft -------------------------- */
+	@Mutation(() => AdminRecipeDraftModel, {
+		name: 'rejectRecipeDraft'
+	})
+	@Auth(Role.ADMIN)
+	rejectRecipeDraft(
+		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
+		@Args('input') input: RejectRecipeDraftInput,
+		@CurrentUser('userId') userId: string
+	) {
+		return this.adminRecipeDraftsService.rejectRecipeDraft(recipeDraftId, input, userId)
 	}
 }

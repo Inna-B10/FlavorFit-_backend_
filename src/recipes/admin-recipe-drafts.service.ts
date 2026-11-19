@@ -1,15 +1,40 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+	BadRequestException,
+	ForbiddenException,
+	Injectable,
+	NotFoundException
+} from '@nestjs/common'
 import { RecipeDraftStatus } from 'prisma/generated/enums'
 import { PrismaService } from 'src/prisma/prisma.service'
 import { createProductInTransaction } from 'src/products/helpers/create-product-in-transaction.helper'
+import { MAX_REVIEW_NOTE_LENGTH } from './constants/recipe-draft.constants'
 import { buildRecipeDraftsWhere } from './helpers/recipe-draft/build-recipe-drafts-query.helper'
+import { replaceRecipeDraftContent } from './helpers/recipe-draft/update-recipe-draft.helper'
 import { resolveIngredientProductId } from './helpers/recipe-ingredient-products.helper'
 import { ResolveDraftIngredientInput } from './inputs/ingredient/resolve-draft-ingredient.input'
+import { AdminUpdateRecipeDraftInput } from './inputs/recipe/admin-update-recipe-draft.input'
 import { RecipeDraftsQueryInput } from './inputs/recipe/get-recipe-drafts-query.input'
+import { RejectRecipeDraftInput } from './inputs/recipe/reject-recipe-draft.input'
 
 @Injectable()
 export class AdminRecipeDraftsService {
 	constructor(private readonly prisma: PrismaService) {}
+
+	private normalizeReviewNote(reviewNote: string): string {
+		const normalized = reviewNote.trim()
+
+		if (!normalized) {
+			throw new BadRequestException('Review note is required')
+		}
+
+		if (normalized.length > MAX_REVIEW_NOTE_LENGTH) {
+			throw new BadRequestException(
+				`Review note must not exceed ${MAX_REVIEW_NOTE_LENGTH} characters`
+			)
+		}
+
+		return normalized
+	}
 
 	//* ----------------------------- Get All Drafts ----------------------------- */
 	async getAllRecipeDrafts(input: RecipeDraftsQueryInput) {
@@ -165,6 +190,151 @@ export class AdminRecipeDraftsService {
 				},
 				include: {
 					product: true
+				}
+			})
+		})
+	}
+
+	//* ------------------------------ Update Draft ------------------------------ */
+	async updateRecipeDraftAdmin(recipeDraftId: string, input: AdminUpdateRecipeDraftInput) {
+		return this.prisma.$transaction(async tx => {
+			// 1. Проверяем существование черновика и право на редактирование
+			const draft = await tx.recipeDraft.findUnique({
+				where: { recipeDraftId },
+				select: { recipeDraftId: true, status: true }
+			})
+
+			if (!draft) {
+				throw new NotFoundException('Recipe draft not found')
+			}
+
+			if (draft.status !== RecipeDraftStatus.PENDING) {
+				throw new ForbiddenException('Only PENDING recipe drafts can be edited')
+			}
+
+			await replaceRecipeDraftContent(tx, recipeDraftId, input)
+
+			// 6. Возвращаем обновлённый черновик со всеми связями
+			return tx.recipeDraft.findUniqueOrThrow({
+				where: { recipeDraftId },
+				include: {
+					user: true,
+					ingredients: {
+						include: { product: true }
+					},
+					recipeSteps: {
+						orderBy: { stepNumber: 'asc' }
+					},
+					nutritionFacts: true
+				}
+			})
+		})
+	}
+
+	//* ---------------------------- Update ReviewNote --------------------------- */
+	async updateReviewNote(recipeDraftId: string, reviewNote: string, userId: string) {
+		return this.prisma.$transaction(async tx => {
+			// 1. Проверяем существование черновика и право на редактирование
+			const draft = await tx.recipeDraft.findUnique({
+				where: { recipeDraftId },
+				select: { recipeDraftId: true, status: true }
+			})
+
+			if (!draft) {
+				throw new NotFoundException('Recipe draft not found')
+			}
+
+			if (draft.status !== RecipeDraftStatus.PENDING) {
+				throw new ForbiddenException('Only PENDING recipe drafts can be edited')
+			}
+
+			// 2. Сохраняем reviewNote
+			const normalizedReviewNote = reviewNote.trim()
+
+			if (normalizedReviewNote.length > MAX_REVIEW_NOTE_LENGTH) {
+				throw new BadRequestException(
+					`Review note must not exceed ${MAX_REVIEW_NOTE_LENGTH} characters`
+				)
+			}
+
+			await tx.recipeDraft.update({
+				where: { recipeDraftId },
+				data: {
+					reviewNote: normalizedReviewNote || null,
+					reviewNoteUpdatedAt: new Date(),
+					reviewNoteUpdatedBy: userId
+				}
+			})
+
+			// 3. Возвращаем обновлённый черновик
+			return tx.recipeDraft.findUniqueOrThrow({
+				where: { recipeDraftId },
+				include: {
+					user: true,
+					reviewNoteEditor: true,
+					ingredients: {
+						include: { product: true }
+					},
+					recipeSteps: {
+						orderBy: { stepNumber: 'asc' }
+					},
+					nutritionFacts: true
+				}
+			})
+		})
+	}
+	//* ------------------------------ Reject Draft ------------------------------ */
+	async rejectRecipeDraft(recipeDraftId: string, input: RejectRecipeDraftInput, userId: string) {
+		return this.prisma.$transaction(async tx => {
+			// 1. Проверяем существование черновика и право на редактирование
+			const draft = await tx.recipeDraft.findUnique({
+				where: { recipeDraftId },
+				select: { recipeDraftId: true, status: true }
+			})
+
+			if (!draft) {
+				throw new NotFoundException('Recipe draft not found')
+			}
+
+			if (draft.status !== RecipeDraftStatus.PENDING) {
+				throw new ForbiddenException('Only PENDING recipe drafts can be rejected')
+			}
+
+			//2. Нормализуем и проверяем наличие reviewNote
+			const normalizedReviewNote = this.normalizeReviewNote(input.reviewNote)
+
+			if (!normalizedReviewNote) {
+				throw new BadRequestException('Review note is required')
+			}
+
+			// 3. Сохраняем изменения рецепта
+			await replaceRecipeDraftContent(tx, recipeDraftId, input)
+
+			// 4. Фиксируем решение модератора
+			await tx.recipeDraft.update({
+				where: { recipeDraftId },
+				data: {
+					reviewNote: normalizedReviewNote,
+					reviewedBy: userId,
+					reviewedAt: new Date(),
+					status: RecipeDraftStatus.REJECTED
+				}
+			})
+
+			// 5. Возвращаем обновлённый черновик
+			return tx.recipeDraft.findUniqueOrThrow({
+				where: { recipeDraftId },
+				include: {
+					user: true,
+					reviewNoteEditor: true,
+					reviewer: true,
+					ingredients: {
+						include: { product: true }
+					},
+					recipeSteps: {
+						orderBy: { stepNumber: 'asc' }
+					},
+					nutritionFacts: true
 				}
 			})
 		})

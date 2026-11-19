@@ -46,14 +46,14 @@ export class RecipeDraftModel {
 	@HideField()
 	reviewedBy?: string
 
+	@Field(() => UserModel, { nullable: true })
+	reviewer?: UserModel
+
 	@Field()
 	userId!: string
 
 	@Field(() => UserModel, { nullable: true })
 	user?: UserModel
-
-	@Field(() => UserModel, { nullable: true })
-	reviewer?: UserModel
 
 	@Field(() => String, { nullable: true })
 	publishedRecipeId?: string
@@ -72,4 +72,16 @@ export class RecipeDraftModel {
 
 	@Field()
 	updatedAt!: Date
+}
+
+@ObjectType()
+export class AdminRecipeDraftModel extends RecipeDraftModel {
+	@Field(() => Date, { nullable: true })
+	reviewNoteUpdatedAt?: Date
+
+	@HideField()
+	reviewNoteUpdatedBy?: string
+
+	@Field(() => UserModel, { nullable: true })
+	reviewNoteEditor?: UserModel
 }

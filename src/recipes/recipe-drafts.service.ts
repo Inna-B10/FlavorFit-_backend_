@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from 'src/prisma/prisma.service'
 import { createRecipeDraftHelper } from './helpers/recipe-draft/create-recipe-draft.helper'
-import { getRejectedRecipeDraftForAuthor } from './helpers/recipe-draft/recipe-draft.helper'
+import { getRejectedRecipeDraftForAuthor } from './helpers/recipe-draft/get-rejected-drafts-for-user.helper'
 import { resolveIngredientProductId } from './helpers/recipe-ingredient-products.helper'
 import { assertNoDuplicateProductIds } from './helpers/recipe-ingredient.helper'
 import { hasNutrition } from './helpers/recipe-nutrition.helper'
@@ -60,7 +60,8 @@ export class RecipeDraftsService {
 						stepNumber: 'asc'
 					}
 				},
-				user: true
+				user: true,
+				reviewer: true
 			}
 		})
 
@@ -169,7 +170,9 @@ export class RecipeDraftsService {
 					status: 'PENDING',
 					reviewNote: null,
 					reviewedAt: null,
-					reviewedBy: null
+					reviewedBy: null,
+					reviewNoteUpdatedAt: null,
+					reviewNoteUpdatedBy: null
 				}
 			})
 
