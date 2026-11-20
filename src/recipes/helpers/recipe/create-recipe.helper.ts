@@ -67,6 +67,7 @@ export async function createRecipeHelper(
 		const fullRecipe = await tx.recipe.findUnique({
 			where: { recipeId: recipe.recipeId },
 			include: {
+				user: true,
 				ingredients: { include: { product: true } },
 				recipeSteps: {
 					orderBy: { stepNumber: 'asc' }
@@ -79,8 +80,6 @@ export async function createRecipeHelper(
 		return fullRecipe!
 	} catch (e) {
 		// unique constraint for slug
-		rethrowPrismaKnownErrors(e, {
-			slug: slug
-		})
+		rethrowPrismaKnownErrors(e, { slug })
 	}
 }

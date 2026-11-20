@@ -13,6 +13,7 @@ import { RejectRecipeDraftInput } from './inputs/recipe/reject-recipe-draft.inpu
 import { IngredientDraftModel } from './models/ingredient.model'
 import { AdminRecipeDraftModel, RecipeDraftModel } from './models/recipe-draft.model'
 import { RecipeDraftsPaginationModel } from './models/recipe-drafts-pagination.model'
+import { RecipeModel } from './models/recipe.model'
 import { RecipeDraftsService } from './recipe-drafts.service'
 
 @Resolver(() => RecipeDraftModel)
@@ -117,7 +118,7 @@ export class RecipeDraftsResolver {
 		return this.adminRecipeDraftsService.updateReviewNote(recipeDraftId, reviewNote, userId)
 	}
 
-	//* --------------------------- Reject Recipe Draft -------------------------- */
+	//* ------------------------------ Reject Draft ------------------------------ */
 	@Mutation(() => AdminRecipeDraftModel, {
 		name: 'rejectRecipeDraft'
 	})
@@ -128,5 +129,15 @@ export class RecipeDraftsResolver {
 		@CurrentUser('userId') userId: string
 	) {
 		return this.adminRecipeDraftsService.rejectRecipeDraft(recipeDraftId, input, userId)
+	}
+
+	//* ------------------------------ Approve Draft ----------------------------- */
+	@Mutation(() => RecipeModel)
+	@Auth(Role.ADMIN)
+	approveRecipeDraft(
+		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
+		@CurrentUser('userId') reviewerId: string
+	) {
+		return this.adminRecipeDraftsService.approveRecipeDraft(recipeDraftId, reviewerId)
 	}
 }
