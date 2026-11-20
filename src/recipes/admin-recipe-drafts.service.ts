@@ -7,39 +7,27 @@ import {
 import { RecipeDraftStatus } from 'prisma/generated/enums'
 import { PrismaService } from 'src/prisma/prisma.service'
 import { createProductInTransaction } from 'src/products/helpers/create-product-in-transaction.helper'
-import { MAX_REVIEW_NOTE_LENGTH } from './constants/recipe-draft.constants'
-import { buildRecipeDraftsWhere } from './helpers/recipe-draft/build-recipe-drafts-query.helper'
-import { prepareDraftIngredientsForPublishing } from './helpers/recipe-draft/prepare-draft-ingredients-for-publishing.helper'
-import { replaceRecipeDraftContent } from './helpers/recipe-draft/update-recipe-draft.helper'
+import { assertPendingRecipeDraft } from './helpers/recipe-draft/assert-pending-draft.helper'
+import { buildRecipeDraftsWhere } from './helpers/recipe-draft/build-drafts-query.helper'
+import { buildRecipeInputFromDraft } from './helpers/recipe-draft/build-recipe-input-from-draft.helper'
+import { normalizeReviewNote } from './helpers/recipe-draft/review-note.helper'
+import { replaceRecipeDraftContent } from './helpers/recipe-draft/update-draft.helper'
 import { resolveIngredientProductId } from './helpers/recipe-ingredient-products.helper'
-import { normalizeSteps } from './helpers/recipe-steps.helper'
 import { createRecipeHelper } from './helpers/recipe/create-recipe.helper'
 import { generateUniqueRecipeSlug } from './helpers/recipe/generate-recipe-slug.helper'
+import {
+	adminRecipeDraftInclude,
+	adminRecipeDraftWithReviewNoteEditorInclude,
+	adminRecipeDraftWithUsersRelationsInclude
+} from './helpers/recipe/recipe-draft-includes.helper'
 import { ResolveDraftIngredientInput } from './inputs/ingredient/resolve-draft-ingredient.input'
 import { AdminUpdateRecipeDraftInput } from './inputs/recipe/admin-update-recipe-draft.input'
-import { CreateRecipeInput } from './inputs/recipe/create-recipe.input'
 import { RecipeDraftsQueryInput } from './inputs/recipe/get-recipe-drafts-query.input'
 import { RejectRecipeDraftInput } from './inputs/recipe/reject-recipe-draft.input'
 
 @Injectable()
 export class AdminRecipeDraftsService {
 	constructor(private readonly prisma: PrismaService) {}
-
-	private normalizeReviewNote(reviewNote: string): string {
-		const normalized = reviewNote.trim()
-
-		if (!normalized) {
-			throw new BadRequestException('Review note is required')
-		}
-
-		if (normalized.length > MAX_REVIEW_NOTE_LENGTH) {
-			throw new BadRequestException(
-				`Review note must not exceed ${MAX_REVIEW_NOTE_LENGTH} characters`
-			)
-		}
-
-		return normalized
-	}
 
 	//* ----------------------------- Get All Drafts ----------------------------- */
 	async getAllRecipeDrafts(input: RecipeDraftsQueryInput) {
@@ -89,21 +77,7 @@ export class AdminRecipeDraftsService {
 	async getDraftByIdAdmin(draftId: string) {
 		const draft = await this.prisma.recipeDraft.findUnique({
 			where: { recipeDraftId: draftId },
-			include: {
-				ingredients: {
-					include: {
-						product: true
-					}
-				},
-				recipeSteps: {
-					orderBy: {
-						stepNumber: 'asc'
-					}
-				},
-				nutritionFacts: true,
-				user: true,
-				reviewer: true
-			}
+			include: adminRecipeDraftWithUsersRelationsInclude
 		})
 
 		if (!draft) {
@@ -121,21 +95,7 @@ export class AdminRecipeDraftsService {
 	) {
 		return this.prisma.$transaction(async tx => {
 			// 1. Проверяем существование черновика и его статус
-			const draft = await tx.recipeDraft.findUnique({
-				where: { recipeDraftId },
-				select: {
-					recipeDraftId: true,
-					status: true
-				}
-			})
-
-			if (!draft) {
-				throw new NotFoundException('Recipe draft not found')
-			}
-
-			if (draft.status !== RecipeDraftStatus.PENDING) {
-				throw new BadRequestException('Ingredients can only be resolved for pending recipe drafts')
-			}
+			await assertPendingRecipeDraft(tx, recipeDraftId)
 
 			// 2. Проверяем принадлежность ингредиента черновику
 			const ingredient = await tx.ingredientDraft.findFirst({
@@ -204,34 +164,15 @@ export class AdminRecipeDraftsService {
 	async updateRecipeDraftAdmin(recipeDraftId: string, input: AdminUpdateRecipeDraftInput) {
 		return this.prisma.$transaction(async tx => {
 			// 1. Проверяем существование черновика и право на редактирование
-			const draft = await tx.recipeDraft.findUnique({
-				where: { recipeDraftId },
-				select: { recipeDraftId: true, status: true }
-			})
+			await assertPendingRecipeDraft(tx, recipeDraftId)
 
-			if (!draft) {
-				throw new NotFoundException('Recipe draft not found')
-			}
-
-			if (draft.status !== RecipeDraftStatus.PENDING) {
-				throw new ForbiddenException('Only PENDING recipe drafts can be edited')
-			}
-
+			// 2. Обновляем данные черновика
 			await replaceRecipeDraftContent(tx, recipeDraftId, input)
 
-			// 6. Возвращаем обновлённый черновик со всеми связями
+			// 3. Возвращаем обновлённый черновик со всеми связями
 			return tx.recipeDraft.findUniqueOrThrow({
 				where: { recipeDraftId },
-				include: {
-					user: true,
-					ingredients: {
-						include: { product: true }
-					},
-					recipeSteps: {
-						orderBy: { stepNumber: 'asc' }
-					},
-					nutritionFacts: true
-				}
+				include: adminRecipeDraftInclude
 			})
 		})
 	}
@@ -240,32 +181,15 @@ export class AdminRecipeDraftsService {
 	async updateReviewNote(recipeDraftId: string, reviewNote: string, userId: string) {
 		return this.prisma.$transaction(async tx => {
 			// 1. Проверяем существование черновика и право на редактирование
-			const draft = await tx.recipeDraft.findUnique({
-				where: { recipeDraftId },
-				select: { recipeDraftId: true, status: true }
-			})
-
-			if (!draft) {
-				throw new NotFoundException('Recipe draft not found')
-			}
-
-			if (draft.status !== RecipeDraftStatus.PENDING) {
-				throw new ForbiddenException('Only PENDING recipe drafts can be edited')
-			}
+			await assertPendingRecipeDraft(tx, recipeDraftId)
 
 			// 2. Сохраняем reviewNote
-			const normalizedReviewNote = reviewNote.trim()
-
-			if (normalizedReviewNote.length > MAX_REVIEW_NOTE_LENGTH) {
-				throw new BadRequestException(
-					`Review note must not exceed ${MAX_REVIEW_NOTE_LENGTH} characters`
-				)
-			}
+			const normalizedReviewNote = normalizeReviewNote(reviewNote)
 
 			await tx.recipeDraft.update({
 				where: { recipeDraftId },
 				data: {
-					reviewNote: normalizedReviewNote || null,
+					reviewNote: normalizedReviewNote,
 					reviewNoteUpdatedAt: new Date(),
 					reviewNoteUpdatedBy: userId
 				}
@@ -274,17 +198,7 @@ export class AdminRecipeDraftsService {
 			// 3. Возвращаем обновлённый черновик
 			return tx.recipeDraft.findUniqueOrThrow({
 				where: { recipeDraftId },
-				include: {
-					user: true,
-					reviewNoteEditor: true,
-					ingredients: {
-						include: { product: true }
-					},
-					recipeSteps: {
-						orderBy: { stepNumber: 'asc' }
-					},
-					nutritionFacts: true
-				}
+				include: adminRecipeDraftWithReviewNoteEditorInclude
 			})
 		})
 	}
@@ -292,21 +206,10 @@ export class AdminRecipeDraftsService {
 	async rejectRecipeDraft(recipeDraftId: string, input: RejectRecipeDraftInput, userId: string) {
 		return this.prisma.$transaction(async tx => {
 			// 1. Проверяем существование черновика и право на редактирование
-			const draft = await tx.recipeDraft.findUnique({
-				where: { recipeDraftId },
-				select: { recipeDraftId: true, status: true }
-			})
-
-			if (!draft) {
-				throw new NotFoundException('Recipe draft not found')
-			}
-
-			if (draft.status !== RecipeDraftStatus.PENDING) {
-				throw new ForbiddenException('Only PENDING recipe drafts can be rejected')
-			}
+			await assertPendingRecipeDraft(tx, recipeDraftId)
 
 			//2. Нормализуем и проверяем наличие reviewNote
-			const normalizedReviewNote = this.normalizeReviewNote(input.reviewNote)
+			const normalizedReviewNote = normalizeReviewNote(input.reviewNote)
 
 			if (!normalizedReviewNote) {
 				throw new BadRequestException('Review note is required')
@@ -320,6 +223,8 @@ export class AdminRecipeDraftsService {
 				where: { recipeDraftId },
 				data: {
 					reviewNote: normalizedReviewNote,
+					reviewNoteUpdatedAt: new Date(),
+					reviewNoteUpdatedBy: userId,
 					reviewedBy: userId,
 					reviewedAt: new Date(),
 					status: RecipeDraftStatus.REJECTED
@@ -329,18 +234,7 @@ export class AdminRecipeDraftsService {
 			// 5. Возвращаем обновлённый черновик
 			return tx.recipeDraft.findUniqueOrThrow({
 				where: { recipeDraftId },
-				include: {
-					user: true,
-					reviewNoteEditor: true,
-					reviewer: true,
-					ingredients: {
-						include: { product: true }
-					},
-					recipeSteps: {
-						orderBy: { stepNumber: 'asc' }
-					},
-					nutritionFacts: true
-				}
+				include: adminRecipeDraftWithUsersRelationsInclude
 			})
 		})
 	}
@@ -352,10 +246,7 @@ export class AdminRecipeDraftsService {
 			const draft = await tx.recipeDraft.findUnique({
 				where: { recipeDraftId },
 				include: {
-					user: true,
-					ingredients: {
-						include: { product: true }
-					},
+					ingredients: true,
 					recipeSteps: {
 						orderBy: { stepNumber: 'asc' }
 					},
@@ -371,45 +262,16 @@ export class AdminRecipeDraftsService {
 				throw new ForbiddenException('Only PENDING recipe drafts can be approved')
 			}
 
-			// 2. Подготовим ингредиенты
-			const ingredients = prepareDraftIngredientsForPublishing(draft.ingredients)
-
-			// 3. Генерируем slug
+			// 2. Генерируем slug
 			const slug = await generateUniqueRecipeSlug(tx, draft.title)
 
-			// 4. Собираем данные
-			const recipeInput: CreateRecipeInput = {
-				title: draft.title,
-				description: draft.description,
-				difficulty: draft.difficulty,
-				dishType: draft.dishType,
-				cookingTime: draft.cookingTime ?? undefined,
-				calories: draft.calories ?? undefined,
-				tags: draft.tags,
+			// 3. Собираем данные
+			const recipeInput = buildRecipeInputFromDraft(draft)
 
-				ingredients,
-
-				recipeSteps: normalizeSteps(
-					draft.recipeSteps.map(({ title, content }) => ({
-						title: title ?? undefined,
-						content
-					}))
-				),
-
-				nutritionFacts: draft.nutritionFacts
-					? {
-							protein: draft.nutritionFacts.protein ?? undefined,
-							fats: draft.nutritionFacts.fats ?? undefined,
-							carbohydrates: draft.nutritionFacts.carbohydrates ?? undefined,
-							fiber: draft.nutritionFacts.fiber ?? undefined,
-							sugar: draft.nutritionFacts.sugar ?? undefined
-						}
-					: undefined
-			}
-			// 5. Создаем рецепт
+			// 4. Создаем рецепт
 			const publishedRecipe = await createRecipeHelper(tx, draft.userId, slug, recipeInput)
 
-			// 6. Обновляем статус черновика
+			// 5. Обновляем статус черновика
 			await tx.recipeDraft.update({
 				where: { recipeDraftId },
 				data: {

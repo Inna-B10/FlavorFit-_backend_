@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from 'src/prisma/prisma.service'
-import { createRecipeDraftHelper } from './helpers/recipe-draft/create-recipe-draft.helper'
+import { createRecipeDraftHelper } from './helpers/recipe-draft/create-draft.helper'
 import { getRejectedRecipeDraftForAuthor } from './helpers/recipe-draft/get-rejected-drafts-for-user.helper'
 import { resolveIngredientProductId } from './helpers/recipe-ingredient-products.helper'
 import { assertNoDuplicateProductIds } from './helpers/recipe-ingredient.helper'
