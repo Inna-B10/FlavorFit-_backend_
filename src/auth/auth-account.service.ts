@@ -55,7 +55,7 @@ export class AuthAccountService {
 	//* ---------------------------- Resend Verification ------------------------- */
 	async resendVerification(email: string): Promise<string | null> {
 		const normalizedEmail = email.toLowerCase()
-		const user = await this.usersService.findUserByEmail(normalizedEmail)
+		const user = await this.usersService.getUserByEmail(normalizedEmail)
 		if (!user) return null //return true
 
 		if (!user.verificationToken) return null //return true
@@ -87,7 +87,7 @@ export class AuthAccountService {
 	//* ---------------------------- Request Password Reset ------------------------- */
 	async requestPasswordReset(email: string) {
 		const normalizedEmail = email.toLowerCase()
-		const user = await this.usersService.findUserByEmail(normalizedEmail)
+		const user = await this.usersService.getUserByEmail(normalizedEmail)
 		if (!user) return null //return true
 
 		const newResetPasswordToken = randomUUID()
@@ -155,7 +155,7 @@ export class AuthAccountService {
 
 	//* ------------------------------ Change Password ---------------------------- */
 	async changePassword(userId: string, currentPassword: string, newPassword: string) {
-		const user = await this.usersService.findUserById(userId)
+		const user = await this.usersService.getUserById(userId)
 
 		if (!user) throw new NotFoundException('User not found')
 

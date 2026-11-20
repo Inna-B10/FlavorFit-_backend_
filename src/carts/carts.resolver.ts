@@ -14,16 +14,16 @@ import { CartModel } from './models/cart.model'
 export class CartsResolver {
 	constructor(private readonly cartsService: CartsService) {}
 
-	//* --------------------------- Get Cart By User Id -------------------------- */
-	@Query(() => CartModel)
+	//* ------------------------------- Get My Cart ------------------------------ */
+	@Query(() => CartModel, { name: 'carts_getMyCart' })
 	@Auth()
-	async getCartByUserId(@CurrentUser('userId') userId: string) {
+	async getMyCart(@CurrentUser('userId') userId: string) {
 		const { cartId } = await this.cartsService.getCartId(userId)
-		return this.cartsService.getCartByUserId(cartId)
+		return this.cartsService.getCartById(cartId)
 	}
 
 	//* -------------------------- Add One Item To Cart -------------------------- */
-	@Mutation(() => CartModel)
+	@Mutation(() => CartModel, { name: 'carts_addOneItemToCart' })
 	@Auth()
 	async addOneItemToCart(
 		@CurrentUser('userId') userId: string,
@@ -33,9 +33,10 @@ export class CartsResolver {
 		return this.cartsService.addOneItemToCart(cartId, input.listItemId)
 	}
 
-	//* ------------------------ Add Many Items To Cart ----------------------- */
-	@Mutation(() => CartModel)
-	async addManyItemsToCartInput(
+	//* ------------------------- Add Many Items To Cart ------------------------- */
+	@Mutation(() => CartModel, { name: 'carts_addManyItemsToCart' })
+	@Auth()
+	async addManyItemsToCart(
 		@CurrentUser('userId') userId: string,
 		@Args('input') input: AddManyItemsToCartInputInput
 	) {
@@ -44,7 +45,8 @@ export class CartsResolver {
 	}
 
 	//* -------------------- Update Cart Item Purchase Variant ------------------- */
-	@Mutation(() => CartModel)
+	@Mutation(() => CartModel, { name: 'carts_updateCartItemPurchase' })
+	@Auth()
 	async updateCartItemPurchase(
 		@CurrentUser('userId') userId: string,
 		@Args('input') input: UpdateCartItemPurchaseInput
@@ -56,7 +58,7 @@ export class CartsResolver {
 	}
 
 	//* --------------------------- Remove One Cart Item --------------------------- */
-	@Mutation(() => CartModel)
+	@Mutation(() => CartModel, { name: 'carts_removeCartItem' })
 	@Auth()
 	async removeCartItem(
 		@CurrentUser('userId') userId: string,
@@ -65,7 +67,7 @@ export class CartsResolver {
 		return this.cartsService.removeCartItem(userId, input.cartItemId)
 	}
 	//* --------------------------- Remove All Cart Item --------------------------- */
-	@Mutation(() => CartModel)
+	@Mutation(() => CartModel, { name: 'carts_removeAllCartItems' })
 	@Auth()
 	async removeAllCartItems(@CurrentUser('userId') userId: string) {
 		return this.cartsService.removeAllCartItems(userId)

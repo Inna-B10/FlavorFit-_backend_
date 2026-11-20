@@ -21,7 +21,7 @@ export class AuthResolver {
 	) {}
 
 	//* -------------------------------- Register -------------------------------- */
-	@Mutation(() => AuthResponse)
+	@Mutation(() => AuthResponse, { name: 'auth_register' })
 	@VerifyCaptcha()
 	async register(@Args('data') input: RegisterInput) {
 		return await this.authService.register(input)
@@ -29,7 +29,7 @@ export class AuthResolver {
 
 	//* ---------------------------------- Login --------------------------------- */
 
-	@Mutation(() => AuthResponse)
+	@Mutation(() => AuthResponse, { name: 'auth_login' })
 	@VerifyCaptcha()
 	async login(@Args('data') input: LoginInput, @Context() { res }: IGqlContext) {
 		const { refreshToken, accessToken, ...response } = await this.authService.login(input)
@@ -40,7 +40,7 @@ export class AuthResolver {
 	}
 
 	//* --------------------------------- Logout --------------------------------- */
-	@Mutation(() => Boolean)
+	@Mutation(() => Boolean, { name: 'auth_logout' })
 	logout(@Context() { res, req }: IGqlContext) {
 		const refreshToken = req.cookies?.[this.authService.REFRESH_TOKEN_COOKIE_NAME]
 
@@ -56,7 +56,7 @@ export class AuthResolver {
 	}
 
 	//* ------------------------------- New Tokens ------------------------------- */
-	@Query(() => AuthResponse)
+	@Query(() => AuthResponse, { name: 'auth_newTokens' })
 	async newTokens(@Context() { req, res }: IGqlContext) {
 		const refreshToken = req.cookies?.[this.authService.REFRESH_TOKEN_COOKIE_NAME]
 
@@ -80,7 +80,7 @@ export class AuthResolver {
 	}
 
 	//* ------------------------------ Verify Email ------------------------------ */
-	@Mutation(() => AuthResponse)
+	@Mutation(() => AuthResponse, { name: 'auth_verifyEmail' })
 	async verifyEmail(
 		@Args('token', { type: () => String }) token: string,
 		@Context() { res }: IGqlContext
@@ -98,35 +98,35 @@ export class AuthResolver {
 		return response
 	}
 
-	//* ---------------------------- Request New Verification ------------------------- */
-	@Mutation(() => String, { nullable: true }) //@Mutation(() => Boolean)
+	//* --------------------------- Resend Verification -------------------------- */
+	@Mutation(() => String, { nullable: true, name: 'auth_resendVerification' }) //@Mutation(() => Boolean)
 	@VerifyCaptcha()
-	requestVerificationEmail(@Args('data') input: RequestEmailActionsInput) {
+	resendVerification(@Args('data') input: RequestEmailActionsInput) {
 		return this.authAccountService.resendVerification(input.email)
 	}
 
-	//* ---------------------------- Request Password Reset ------------------------- */
-	@Mutation(() => String, { nullable: true }) //@Mutation(() => Boolean)
+	//* ------------------------- Request Password Reset ------------------------- */
+	@Mutation(() => String, { nullable: true, name: 'auth_requestPasswordReset' }) //@Mutation(() => Boolean)
 	@VerifyCaptcha()
 	requestPasswordReset(@Args('data') input: RequestEmailActionsInput) {
 		return this.authAccountService.requestPasswordReset(input.email)
 	}
 
-	//* ---------------------------- Validate Reset Token ------------------------- */
-	@Query(() => Boolean)
+	//* -------------------------- Validate Reset Token -------------------------- */
+	@Query(() => Boolean, { name: 'auth_validateResetToken' })
 	validateResetToken(@Args('token', { type: () => String }) token: string) {
 		return this.authAccountService.validateResetToken(token)
 	}
 
-	//* ---------------------------- Reset Password ------------------------- */
-	@Mutation(() => Boolean)
+	//* ----------------------------- Reset Password ----------------------------- */
+	@Mutation(() => Boolean, { name: 'auth_resetPassword' })
 	@VerifyCaptcha()
 	resetPassword(@Args('data') input: ResetPasswordInput) {
 		return this.authAccountService.resetPassword(input.token, input.newPassword)
 	}
 
-	//* ---------------------------- Change Password ------------------------- */
-	@Mutation(() => UserModel)
+	//* ----------------------------- Change Password ---------------------------- */
+	@Mutation(() => UserModel, { name: 'auth_changePassword' })
 	@Auth()
 	changePassword(@CurrentUser('userId') userId: string, @Args('data') input: ChangePasswordInput) {
 		return this.authAccountService.changePassword(userId, input.currentPassword, input.newPassword)

@@ -12,42 +12,42 @@ export class UsersResolver {
 	constructor(private readonly usersService: UsersService) {}
 
 	//* --------------------------------- Get Me --------------------------------- */
-	@Query(() => UserModel, { name: 'me' })
+	@Query(() => UserModel, { name: 'users_getMe' })
 	@Auth()
 	getMe(@CurrentUser('userId') userId: string) {
-		return this.usersService.findUserById(userId)
+		return this.usersService.getUserById(userId)
 	}
 
-	//* -------------------------- Get Full Profile ------------------------- */
-	@Query(() => FullProfileModel, { name: 'fullProfile' })
+	//* ---------------------------- Get Full Profile ---------------------------- */
+	@Query(() => FullProfileModel, { name: 'users_getFullProfile' })
 	@Auth()
 	getFullProfile(@CurrentUser('userId') userId: string) {
-		return this.usersService.findFullProfile(userId)
+		return this.usersService.getFullProfile(userId)
 	}
 
-	//* ------------------------------- Update User ------------------------------ */
-	@Mutation(() => UserModel)
+	//* -------------------------------- Update Me ------------------------------- */
+	@Mutation(() => UserModel, { name: 'users_updateMe' })
 	@Auth()
-	updateUser(@CurrentUser('userId') userId: string, @Args('data') input: UserUpdateInput) {
+	updateMe(@CurrentUser('userId') userId: string, @Args('data') input: UserUpdateInput) {
 		return this.usersService.updateUser(userId, input)
 	}
 
-	//* ------------------------------ Update Avatar ------------------------------ */
-	@Mutation(() => UserModel)
+	//* ------------------------------ Update Avatar ----------------------------- */
+	@Mutation(() => UserModel, { name: 'users_updateAvatar' })
 	@Auth()
 	updateAvatar(@CurrentUser('userId') userId: string, @Args('data') input: UpdateAvatarInput) {
 		return this.usersService.updateAvatar(userId, input)
 	}
 
-	//* ------------------------------ Delete Avatar ------------------------------ */
-	@Mutation(() => Boolean)
+	//* ------------------------------ Delete Avatar ----------------------------- */
+	@Mutation(() => Boolean, { name: 'users_deleteAvatar' })
 	@Auth()
 	deleteAvatar(@CurrentUser('userId') userId: string) {
 		return this.usersService.deleteAvatar(userId)
 	}
 
-	//* ----------------------------- Update Full Profile ----------------------------- */
-	@Mutation(() => FullProfileModel)
+	//* --------------------------- Update Full Profile -------------------------- */
+	@Mutation(() => FullProfileModel, { name: 'users_updateFullProfile' })
 	@Auth()
 	updateFullProfile(
 		@CurrentUser('userId') userId: string,
@@ -59,29 +59,30 @@ export class UsersResolver {
 	/* ========================================================================== */
 	/*                                    ADMIN                                   */
 	/* ========================================================================== */
-	//* -------------------------------- User By Id -------------------------------- */
-	@Query(() => UserModel, { name: 'userById' })
+
+	//* ----------------------------- Get User By Id ----------------------------- */
+	@Query(() => UserModel, { name: 'usersAdmin_getUserById' })
 	@Auth(Role.ADMIN)
 	getUserById(@Args('userId', { type: () => String }) userId: string) {
-		return this.usersService.findUserById(userId)
+		return this.usersService.getUserById(userId)
 	}
 
 	//* ------------------------------ Get All Users ----------------------------- */
-	@Query(() => [UserModel], { name: 'allUsers' })
+	@Query(() => [UserModel], { name: 'usersAdmin_getAllUsers' })
 	@Auth(Role.ADMIN)
 	async getAllUsers() {
-		return this.usersService.findAllUsers()
+		return this.usersService.getAllUsers()
 	}
 
-	//* -------------------------------- User By Email -------------------------------- */
-	@Query(() => UserModel, { name: 'userByEmail' })
+	//* ---------------------------- Get User By Email --------------------------- */
+	@Query(() => UserModel, { name: 'usersAdmin_getUserByEmail' })
 	@Auth(Role.ADMIN)
 	getUserByEmail(@Args('email', { type: () => String }) email: string) {
-		return this.usersService.findUserByEmail(email)
+		return this.usersService.getUserByEmail(email)
 	}
 
-	//* ------------------------------ Delete User ------------------------------- */
-	@Mutation(() => Boolean)
+	//* ------------------------------- Delete User ------------------------------ */
+	@Mutation(() => Boolean, { name: 'usersAdmin_deleteUser' })
 	@Auth(Role.ADMIN)
 	async deleteUser(@Args('userId', { type: () => String }) userId: string) {
 		return this.usersService.deleteUser(userId)

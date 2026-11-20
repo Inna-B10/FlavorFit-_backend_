@@ -12,35 +12,35 @@ export class ProductsResolver {
 	constructor(private readonly productsService: ProductsService) {}
 
 	//* ------------------------------ Create Product ------------------------------ */
-	@Mutation(() => ProductModel)
+	@Mutation(() => ProductModel, { name: 'products_createProduct' })
 	@Auth(Role.ADMIN)
 	createProduct(@Args('input') input: CreateProductInput, @CurrentUser('role') role: Role) {
 		return this.productsService.createProduct(input, role)
 	}
 
-	//* ------------------------------ All Products ------------------------------ */
-	@Query(() => [ProductModel], { name: 'allProducts' })
+	//* ---------------------------- Get All Products ---------------------------- */
+	@Query(() => [ProductModel], { name: 'products_getAllProducts' })
 	@Auth(Role.ADMIN)
 	getAllProducts() {
 		return this.productsService.getAllProducts()
 	}
 
-	//* -------------------------- All Without Variants --------------------------- */
-	@Query(() => [ProductModel], { name: 'productsWithoutVariants' })
+	//* -------------------- Get All Products Without Variants ------------------- */
+	@Query(() => [ProductModel], { name: 'products_getWithoutVariants' })
 	@Auth(Role.ADMIN)
 	getWithoutVariants() {
 		return this.productsService.getWithoutVariants()
 	}
 
-	//* ------------------------------ Product ById ------------------------------ */
-	@Query(() => ProductModel, { name: 'productById' })
+	//* ---------------------------- Get Product By Id --------------------------- */
+	@Query(() => ProductModel, { name: 'products_getProductById' })
 	@Auth(Role.ADMIN)
 	getProductById(@Args('productId', { type: () => String }) productId: string) {
 		return this.productsService.getProductById(productId)
 	}
 
 	//* ------------------------------ Update Product ------------------------------ */
-	@Mutation(() => ProductModel)
+	@Mutation(() => ProductModel, { name: 'products_updateProduct' })
 	@Auth(Role.ADMIN)
 	updateProduct(
 		@Args('productId', { type: () => String }) productId: string,
@@ -50,7 +50,7 @@ export class ProductsResolver {
 	}
 
 	//* ------------------------------ Delete Product ------------------------------ */
-	@Mutation(() => ProductModel)
+	@Mutation(() => ProductModel, { name: 'products_deleteProduct' })
 	@Auth(Role.ADMIN)
 	deleteProduct(@Args('productId', { type: () => String }) productId: string) {
 		return this.productsService.deleteProduct(productId)

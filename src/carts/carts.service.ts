@@ -10,7 +10,7 @@ import { validateCartItem } from './helpers/validation-item.helper'
 export class CartsService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	//* ----------------------- Get CartId By UserId ----------------------- */
+	//* -------------------------- Get CartId By UserId -------------------------- */
 	async getCartId(userId: string) {
 		return this.prisma.cart.upsert({
 			where: { userId },
@@ -20,14 +20,14 @@ export class CartsService {
 		})
 	}
 
-	//* --------------------------- Get Cart By User Id -------------------------- */
-	async getCartByUserId(cartId: string) {
+	//* ----------------------------- Get Cart By Id ----------------------------- */
+	async getCartById(cartId: string) {
 		return this.prisma.$transaction(async tx => {
 			return getUpdatedCart(tx, cartId)
 		})
 	}
 
-	//* ---------------------------- Add One Item --------------------------- */
+	//* ------------------------------ Add One Item ------------------------------ */
 	async addOneItemToCart(cartId: string, listItemId: string) {
 		return this.prisma.$transaction(async tx => {
 			//1. load shopping list item
@@ -48,7 +48,8 @@ export class CartsService {
 			return getUpdatedCart(tx, cartId)
 		})
 	}
-	//* ------------------------ Add Many Items ----------------------- */
+
+	//* ----------------------------- Add Many Items ----------------------------- */
 	async addManyItemsToCart(cartId: string, listId: string) {
 		return this.prisma.$transaction(async tx => {
 			//1. ensure list exists and load items (minimal fields)
@@ -117,7 +118,7 @@ export class CartsService {
 		})
 	}
 
-	//* ------------------------ Delete One Item ----------------------- */
+	//* ----------------------------- Delete One Item ---------------------------- */
 	async removeCartItem(userId: string, cartItemId: string) {
 		return this.prisma.$transaction(async tx => {
 			//1. find cartId to return updated cart later

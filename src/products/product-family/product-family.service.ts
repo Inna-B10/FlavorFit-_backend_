@@ -9,13 +9,11 @@ export class ProductFamilyService {
 	constructor(private readonly prisma: PrismaService) {}
 
 	// ------------------------------ Normalize Family Name ------------------------------
-
 	private normalizeFamilyName(name: string): string {
 		return name.trim().toLowerCase()
 	}
 
-	//* ------------------------------ Create Family ------------------------------
-
+	//* ------------------------------ Create Family ----------------------------- */
 	async createFamily(input: CreateProductFamilyInput) {
 		const familyName = this.normalizeFamilyName(input.familyName)
 
@@ -41,16 +39,14 @@ export class ProductFamilyService {
 		}
 	}
 
-	//* ------------------------------ All Families ------------------------------
-
+	//* ---------------------------- Get All Families ---------------------------- */
 	async getAllFamilies() {
 		return await this.prisma.productFamily.findMany({
 			orderBy: { familyName: 'asc' }
 		})
 	}
 
-	//* ------------------------------ Family ById ------------------------------
-
+	//* ---------------------------- Get Family By Id ---------------------------- */
 	async getFamilyById(familyId: string) {
 		const family = await this.prisma.productFamily.findUnique({
 			where: { familyId }
@@ -63,8 +59,7 @@ export class ProductFamilyService {
 		return family
 	}
 
-	//* ------------------------------ Update Family ------------------------------
-
+	//* ------------------------------ Update Family ----------------------------- */
 	async updateFamily(familyId: string, input: UpdateProductFamilyInput) {
 		const familyName =
 			input.familyName !== undefined ? this.normalizeFamilyName(input.familyName) : undefined
@@ -98,8 +93,7 @@ export class ProductFamilyService {
 		}
 	}
 
-	//* ------------------------------ Delete Family ------------------------------
-
+	//* ------------------------------ Delete Family ----------------------------- */
 	async deleteFamily(familyId: string) {
 		try {
 			return await this.prisma.productFamily.delete({

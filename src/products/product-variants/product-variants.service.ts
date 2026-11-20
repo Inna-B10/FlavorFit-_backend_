@@ -8,12 +8,12 @@ import { UpdateProductVariantInput } from '../inputs/product-variant/update-prod
 export class ProductVariantsService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	//* -------------------------- Variants By ProductId ------------------------- */
+	//* ---------------------- Get All Variants By ProductId --------------------- */
 	async getAllProductVariantsByProductId(productId: string) {
 		return await this.prisma.productVariant.findMany({ where: { productId } })
 	}
 
-	//* ------------------------------ Variant ById ------------------------------ */
+	//* ---------------------------- Get Variant By Id --------------------------- */
 	async getVariantById(productVariantId: string) {
 		return await this.prisma.productVariant.findUnique({ where: { productVariantId } })
 	}

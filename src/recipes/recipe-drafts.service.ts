@@ -14,14 +14,12 @@ import { UpdateRecipeDraftInput } from './inputs/recipe/update-recipe-draft.inpu
 export class RecipeDraftsService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	//* ---------------------------- Create Recipe Draft ----------------------------
-
+	//* --------------------------- Create Recipe Draft -------------------------- */
 	async createRecipeDraft(userId: string, input: CreateRecipeDraftInput) {
 		return this.prisma.$transaction(tx => createRecipeDraftHelper(tx, userId, input))
 	}
 
 	//* ------------------------ Get All Drafts By UserId ------------------------ */
-
 	async getAllDraftsByUserId(userId: string) {
 		return this.prisma.recipeDraft.findMany({
 			where: { userId },
@@ -44,7 +42,6 @@ export class RecipeDraftsService {
 	}
 
 	//* ----------------------------- Get Draft By Id ---------------------------- */
-
 	async getDraftById(userId: string, recipeDraftId: string) {
 		const draft = await this.prisma.recipeDraft.findFirst({
 			where: { userId, recipeDraftId },

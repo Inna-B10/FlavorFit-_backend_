@@ -37,13 +37,15 @@ export class ShoppingListsResolver {
 	}
 
 	//* --------------------- Update Recipe In Shopping List --------------------- */
-	@Mutation(() => ShoppingListModel)
+	@Mutation(() => ShoppingListModel, { name: 'shoppingLists_refreshRecipeIngList' })
+	// @Auth() //[TODO] уточнить нужно ли
 	refreshRecipeInShoppingList(@Args('input') input: RecipeInShoppingListInput) {
 		return this.shoppingListsService.refreshRecipeInShoppingList(input.listId, input.recipeId)
 	}
 
 	//* -------------------- Delete Recipe From Shopping List -------------------- */
-	@Mutation(() => ShoppingListModel)
+	@Mutation(() => ShoppingListModel, { name: 'shoppingLists_removeRecipeFromList' })
+	// @Auth()//[TODO] уточнить нужно ли
 	removeRecipeFromShoppingList(@Args('input') input: RecipeInShoppingListInput) {
 		return this.shoppingListsService.removeRecipeFromShoppingList(input.listId, input.recipeId)
 	}
@@ -52,8 +54,8 @@ export class ShoppingListsResolver {
 	/*                                    ADMIN                                   */
 	/* ========================================================================== */
 
-	//* ---------------------------- All ShoppingLists --------------------------- */
-	@Query(() => [ShoppingListModel])
+	//* -------------------------- Get All ShoppingLists ------------------------- */
+	@Query(() => [ShoppingListModel], { name: 'shoppingListsAdmin_getAllShoppingLists' })
 	@Auth(Role.ADMIN)
 	async getAllShoppingLists() {
 		return this.shoppingListsService.getAllShoppingLists()

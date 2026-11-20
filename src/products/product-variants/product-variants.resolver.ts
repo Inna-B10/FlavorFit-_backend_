@@ -10,22 +10,22 @@ import { ProductVariantsService } from './product-variants.service'
 export class ProductVariantsResolver {
 	constructor(private readonly productVariantsService: ProductVariantsService) {}
 
-	//* -------------------------- Variants By ProductId ------------------------- */
-	@Query(() => [ProductVariantModel], { name: 'allProductVariants' })
+	//* ---------------------- Get All Variants For Product ---------------------- */
+	@Query(() => [ProductVariantModel], { name: 'productVariants_getAllVariantsForProduct' })
 	@Auth(Role.ADMIN)
 	getAllProductVariantsByProductId(@Args('productId', { type: () => String }) productId: string) {
 		return this.productVariantsService.getAllProductVariantsByProductId(productId)
 	}
 
-	//* ------------------------------ Variant By Id ------------------------------ */
-	@Query(() => ProductVariantModel, { name: 'variantById' })
+	//* ---------------------------- Get Variant By Id --------------------------- */
+	@Query(() => ProductVariantModel, { name: 'productVariants_getVariantById' })
 	@Auth(Role.ADMIN)
 	getVariantById(@Args('variantId', { type: () => String }) variantId: string) {
 		return this.productVariantsService.getVariantById(variantId)
 	}
 
 	//* ------------------------------ Create Variant ------------------------------ */
-	@Mutation(() => ProductVariantModel)
+	@Mutation(() => ProductVariantModel, { name: 'productVariants_createVariant' })
 	@Auth(Role.ADMIN)
 	async createProductVariant(
 		@Args('productId', { type: () => String }) productId: string,
@@ -35,7 +35,7 @@ export class ProductVariantsResolver {
 	}
 
 	//* ------------------------------ Update Variant ------------------------------ */
-	@Mutation(() => ProductVariantModel)
+	@Mutation(() => ProductVariantModel, { name: 'productVariants_updateVariant' })
 	@Auth(Role.ADMIN)
 	async updateProductVariant(
 		@Args('productVariantId', { type: () => String }) productVariantId: string,
@@ -45,7 +45,7 @@ export class ProductVariantsResolver {
 	}
 
 	//* ------------------------------ Delete Variant ------------------------------ */
-	@Mutation(() => ProductVariantModel)
+	@Mutation(() => ProductVariantModel, { name: 'productVariants_deleteVariant' })
 	@Auth(Role.ADMIN)
 	async deleteProductVariant(
 		@Args('productVariantId', { type: () => String }) productVariantId: string

@@ -22,27 +22,20 @@ export class RecipesResolver {
 		return recipe._count?.likes ?? 0
 	}
 
-	//* --------------------------- All Recipes --------------------------- */
-	@Query(() => [RecipeModel], { name: 'allRecipes' })
+	//* ----------------------------- Get All Recipes ---------------------------- */
+	@Query(() => [RecipeModel], { name: 'recipes_getAllRecipes' })
 	getAllRecipes(@Args('input') input: RecipesQueryInput) {
 		return this.recipesService.getAllRecipes(input)
 	}
 
-	//* ------------------------------- By Slug --------------------------- */
-	@Query(() => RecipeModel, { name: 'recipeBySlug' })
+	//* --------------------------- Get Recipe By Slug --------------------------- */
+	@Query(() => RecipeModel, { name: 'recipes_getRecipeBySlug' })
 	getRecipeBySlug(@Args('slug', { type: () => String }) slug: string) {
 		return this.recipesService.getRecipeBySlug(slug)
 	}
 
-	//* ----------------------------- Create ----------------------------- */
-	@Mutation(() => RecipeModel)
-	@Auth()
-	createRecipe(@CurrentUser('userId') userId: string, @Args('input') input: CreateRecipeInput) {
-		return this.recipesService.createRecipe(userId, input)
-	}
-
-	//* --------------------------------- Update --------------------------------- */
-	@Mutation(() => RecipeModel)
+	//* ------------------------------ Update Recipe ----------------------------- */
+	@Mutation(() => RecipeModel, { name: 'recipes_updateRecipe' })
 	@Auth()
 	updateRecipe(
 		@Args('recipeId', { type: () => String }) recipeId: string,
@@ -55,22 +48,29 @@ export class RecipesResolver {
 	/*                                    ADMIN                                   */
 	/* ========================================================================== */
 
-	//* --------------------------- All Recipes - Admin -------------------------- */
-	@Query(() => [RecipeModel], { name: 'adminAllRecipes' })
+	//* ----------------------------- Get All Recipes ---------------------------- */
+	@Query(() => [RecipeModel], { name: 'recipesAdmin_getAllRecipes' })
 	@Auth(Role.ADMIN)
 	getAllRecipesAdmin() {
 		return this.adminRecipesService.getAllRecipes()
 	}
 
-	//* ------------------------------ By Id - Admin ----------------------------- */
-	@Query(() => RecipeModel, { name: 'adminRecipeById' })
+	//* ---------------------------- Get Recipe By Id ---------------------------- */
+	@Query(() => RecipeModel, { name: 'recipesAdmin_getRecipeById' })
 	@Auth(Role.ADMIN)
 	getRecipeById(@Args('recipeId', { type: () => String }) recipeId: string) {
 		return this.adminRecipesService.getRecipeById(recipeId)
 	}
 
-	//* --------------------------------- Delete --------------------------------- */
-	@Mutation(() => RecipeModel)
+	//* ------------------------------ Create Recipe ----------------------------- */
+	@Mutation(() => RecipeModel, { name: 'recipesAdmin_createRecipe' })
+	@Auth(Role.ADMIN)
+	createRecipe(@CurrentUser('userId') userId: string, @Args('input') input: CreateRecipeInput) {
+		return this.adminRecipesService.createRecipe(userId, input)
+	}
+
+	//* ------------------------------ Delete Recipe ----------------------------- */
+	@Mutation(() => RecipeModel, { name: 'recipesAdmin_deleteRecipe' })
 	@Auth(Role.ADMIN)
 	deleteRecipe(@Args('recipeId', { type: () => String }) recipeId: string) {
 		return this.adminRecipesService.deleteRecipe(recipeId)

@@ -13,7 +13,7 @@ import { CreateOrderInput } from './inputs/order.input'
 export class OrdersService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	//* ----------------------------- Orders By UserId ---------------------------- */
+	//* -------------------------- Get Orders By UserId -------------------------- */
 	getOrdersByUserId(userId: string) {
 		return this.prisma.order.findMany({
 			where: { userId },
@@ -25,7 +25,7 @@ export class OrdersService {
 		})
 	}
 
-	//* ------------------------------ Order By Id ------------------------------- */
+	//* ----------------------------- Get Order By Id ---------------------------- */
 	async getOrderById(userId: string, orderId: string) {
 		const order = await this.prisma.order.findFirst({
 			where: { orderId, userId },
@@ -41,7 +41,7 @@ export class OrdersService {
 		return order
 	}
 
-	//* ------------------------- Order By Reference -------------------------- */
+	//* ------------------------- Get Order By Reference ------------------------- */
 	async getOrderByReference(userId: string, orderReference: string) {
 		const order = await this.prisma.order.findFirst({
 			where: { orderReference, userId },
@@ -147,7 +147,7 @@ export class OrdersService {
 	/*                                    ADMIN                                   */
 	/* ========================================================================== */
 
-	//* ------------------------------- All Orders ------------------------------ */
+	//* ----------------------------- Get All Orders ----------------------------- */
 	async getAllOrders() {
 		return this.prisma.order.findMany({
 			include: {

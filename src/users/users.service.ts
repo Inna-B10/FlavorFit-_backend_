@@ -45,8 +45,8 @@ export class UsersService {
 		return user
 	}
 
-	//* ----------------------------- Find User By Id ---------------------------- */
-	async findUserById(userId: string) {
+	//* ----------------------------- Get User By Id ----------------------------- */
+	async getUserById(userId: string) {
 		const user = await this.prisma.user.findUnique({
 			where: {
 				userId
@@ -60,8 +60,8 @@ export class UsersService {
 		return user
 	}
 
-	//* ---------------------------- Find Full Profile --------------------------- */
-	async findFullProfile(userId: string) {
+	//* ---------------------------- Get Full Profile ---------------------------- */
+	async getFullProfile(userId: string) {
 		return this.prisma.user.findUnique({
 			where: {
 				userId
@@ -161,13 +161,13 @@ export class UsersService {
 	/*                                    ADMIN                                   */
 	/* ========================================================================== */
 
-	//* ----------------------------- Find All Users ----------------------------- */
-	async findAllUsers() {
+	//* ------------------------------ Get All Users ----------------------------- */
+	async getAllUsers() {
 		return this.prisma.user.findMany()
 	}
 
-	//* --------------------------- Find User By Email --------------------------- */
-	async findUserByEmail(email: string) {
+	//* ---------------------------- Get User B Email ---------------------------- */
+	async getUserByEmail(email: string) {
 		return this.prisma.user.findFirst({
 			where: {
 				email: {

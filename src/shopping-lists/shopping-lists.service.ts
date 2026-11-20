@@ -17,7 +17,7 @@ import { getOrCreateShoppingList, getUpdatedShoppingList } from './helpers/shopp
 export class ShoppingListsService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	//* --------------------------------- By User Id --------------------------------- */
+	//* ----------------------- Get ShoppingList By UserId ----------------------- */
 	async getShoppingListByUserId(userId: string) {
 		const shoppingList = await this.prisma.shoppingList.findUnique({
 			where: { userId },
@@ -30,7 +30,7 @@ export class ShoppingListsService {
 		return shoppingList
 	}
 
-	//* ----------------------- Add Recipe To ShoppingList ----------------------- */
+	//* ---------------------- Add Recipe To My ShoppingList --------------------- */
 	async addRecipeToMyShoppingList(userId: string, recipeId: string) {
 		return this.prisma.$transaction(async tx => {
 			const { listId } = await getOrCreateShoppingList(tx, userId)

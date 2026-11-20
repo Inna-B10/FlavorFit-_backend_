@@ -11,33 +11,29 @@ import { ProductFamilyService } from './product-family.service'
 export class ProductFamilyResolver {
 	constructor(private readonly productFamilyService: ProductFamilyService) {}
 
-	//* ------------------------------ Create Family ------------------------------
-
-	@Mutation(() => ProductFamilyModel)
-	@Auth(Role.ADMIN)
-	createFamily(@Args('input') input: CreateProductFamilyInput) {
-		return this.productFamilyService.createFamily(input)
-	}
-
-	//* ------------------------------ All Families ------------------------------
-
-	@Query(() => [ProductFamilyModel])
+	//* ---------------------------- Get All Families ---------------------------- */
+	@Query(() => [ProductFamilyModel], { name: 'productFamily_getAllFamilies' })
 	@Auth(Role.ADMIN)
 	getAllFamilies() {
 		return this.productFamilyService.getAllFamilies()
 	}
 
-	//* ------------------------------ Family ById ------------------------------
-
-	@Query(() => ProductFamilyModel)
+	//* ---------------------------- Get Family By Id ---------------------------- */
+	@Query(() => ProductFamilyModel, { name: 'productFamily_getFamilyById' })
 	@Auth(Role.ADMIN)
 	getFamilyById(@Args('familyId', { type: () => String }) familyId: string) {
 		return this.productFamilyService.getFamilyById(familyId)
 	}
 
-	//* ------------------------------ Update Family ------------------------------
+	//* ------------------------------ Create Family ------------------------------
+	@Mutation(() => ProductFamilyModel, { name: 'productFamily_createFamily' })
+	@Auth(Role.ADMIN)
+	createFamily(@Args('input') input: CreateProductFamilyInput) {
+		return this.productFamilyService.createFamily(input)
+	}
 
-	@Mutation(() => ProductFamilyModel)
+	//* ------------------------------ Update Family ------------------------------
+	@Mutation(() => ProductFamilyModel, { name: 'productFamily_updateFamily' })
 	@Auth(Role.ADMIN)
 	updateFamily(
 		@Args('familyId', { type: () => String }) familyId: string,
@@ -47,8 +43,7 @@ export class ProductFamilyResolver {
 	}
 
 	//* ------------------------------ Delete Family ------------------------------
-
-	@Mutation(() => ProductFamilyModel)
+	@Mutation(() => ProductFamilyModel, { name: 'productFamily_deleteFamily' })
 	@Auth(Role.ADMIN)
 	deleteFamily(@Args('familyId', { type: () => String }) familyId: string) {
 		return this.productFamilyService.deleteFamily(familyId)

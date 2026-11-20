@@ -30,7 +30,7 @@ export class AuthService {
 		try {
 			const normalizedEmail = input.email.toLowerCase()
 
-			const existingUser = await this.usersService.findUserByEmail(normalizedEmail)
+			const existingUser = await this.usersService.getUserByEmail(normalizedEmail)
 
 			if (existingUser) {
 				throw new BadRequestException('User with this email already exists')
@@ -80,7 +80,7 @@ export class AuthService {
 	//* ------------------------------ Validate User ----------------------------- */
 	async validateUser(input: LoginInput) {
 		const email = input.email.toLowerCase()
-		const user = await this.usersService.findUserByEmail(email)
+		const user = await this.usersService.getUserByEmail(email)
 
 		if (!user) {
 			throw new NotFoundException('Invalid email or password')
@@ -125,7 +125,7 @@ export class AuthService {
 		} catch {
 			throw new BadRequestException('Invalid or expired refresh token')
 		}
-		const user = await this.usersService.findUserById(payload.userId)
+		const user = await this.usersService.getUserById(payload.userId)
 
 		if (!user) {
 			throw new NotFoundException('User not found')

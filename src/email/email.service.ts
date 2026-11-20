@@ -13,6 +13,7 @@ interface MailgunResponse {
 export class EmailService {
 	constructor(private readonly configService: ConfigService) {}
 
+	//* ------------------------------- Send Email ------------------------------- */
 	async sendEmail(
 		to: string,
 		subject: string,
@@ -49,7 +50,7 @@ export class EmailService {
 		return result
 	}
 
-	//* ---------------------------- Verify Email ------------------------------ */
+	//* ---------------------------- Send Verification --------------------------- */
 	async sendVerification(to: string, userName: string, verificationLink: string) {
 		const html = await render(VerificationEmail({ userName, url: verificationLink }))
 		const text = `
@@ -66,7 +67,7 @@ ${process.env.APP_NAME} team
 		return await this.sendEmail(to, 'Please Verify Your Email Address', html, text)
 	}
 
-	//* ---------------------------- Reset Password ------------------------- */
+	//* --------------------------- Send Reset Password -------------------------- */
 	async sendResetPassword(to: string, userName: string, resetLink: string) {
 		const html = await render(ResetPasswordEmail({ userName, url: resetLink }))
 		const text = `

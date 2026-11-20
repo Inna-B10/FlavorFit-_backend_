@@ -23,9 +23,8 @@ export class RecipeDraftsResolver {
 		private readonly adminRecipeDraftsService: AdminRecipeDraftsService
 	) {}
 
-	//* ----------------------------- Create Draft -----------------------------
-
-	@Mutation(() => RecipeDraftModel)
+	//* ------------------------------ Create Draft ------------------------------ */
+	@Mutation(() => RecipeDraftModel, { name: 'recipeDrafts_createDraft' })
 	@Auth()
 	createRecipeDraft(
 		@CurrentUser('userId') userId: string,
@@ -34,15 +33,15 @@ export class RecipeDraftsResolver {
 		return this.recipeDraftsService.createRecipeDraft(userId, input)
 	}
 
-	//* ------------------------ Get All Drafts By UserId ------------------------ */
-	@Query(() => [RecipeDraftModel])
+	//* ---------------------------- Get All My Drafts --------------------------- */
+	@Query(() => [RecipeDraftModel], { name: 'recipeDrafts_getAllMyDrafts' })
 	@Auth()
-	getAllDraftsByUserId(@CurrentUser('userId') userId: string) {
+	getAllMyDrafts(@CurrentUser('userId') userId: string) {
 		return this.recipeDraftsService.getAllDraftsByUserId(userId)
 	}
 
 	//* ----------------------------- Get Draft By Id ---------------------------- */
-	@Query(() => RecipeDraftModel)
+	@Query(() => RecipeDraftModel, { name: 'recipeDrafts_getDraftById' })
 	@Auth()
 	getDraftById(
 		@CurrentUser('userId') userId: string,
@@ -52,7 +51,7 @@ export class RecipeDraftsResolver {
 	}
 
 	//* ---------------------------- Update Draft - user --------------------------- */
-	@Mutation(() => RecipeDraftModel)
+	@Mutation(() => RecipeDraftModel, { name: 'recipeDrafts_updateDraft' })
 	@Auth()
 	updateRecipeDraft(
 		@CurrentUser('userId') userId: string,
@@ -67,23 +66,21 @@ export class RecipeDraftsResolver {
 	/* ========================================================================== */
 
 	//* ----------------------------- Get All Drafts ----------------------------- */
-	@Query(() => RecipeDraftsPaginationModel, { name: 'getAllDrafts' })
+	@Query(() => RecipeDraftsPaginationModel, { name: 'recipeDraftsAdmin_getAllDrafts' })
 	@Auth(Role.ADMIN)
 	getAllRecipeDraftsAdmin(@Args('input') input: RecipeDraftsQueryInput) {
 		return this.adminRecipeDraftsService.getAllRecipeDrafts(input)
 	}
 
 	//* ----------------------------- Get Draft By Id ---------------------------- */
-	@Query(() => AdminRecipeDraftModel)
+	@Query(() => AdminRecipeDraftModel, { name: 'recipeDraftsAdmin_getDraftById' })
 	@Auth(Role.ADMIN)
 	getDraftByIdAdmin(@Args('recipeDraftId', { type: () => String }) draftId: string) {
 		return this.adminRecipeDraftsService.getDraftByIdAdmin(draftId)
 	}
 
 	//* ------------------------------ Update Draft ------------------------------ */
-	@Mutation(() => AdminRecipeDraftModel, {
-		name: 'updateRecipeDraftAdmin'
-	})
+	@Mutation(() => AdminRecipeDraftModel, { name: 'recipeDraftsAdmin_updateDraft' })
 	@Auth(Role.ADMIN)
 	updateRecipeDraftAdmin(
 		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
@@ -93,7 +90,7 @@ export class RecipeDraftsResolver {
 	}
 
 	//* ------------------------ Resolve Draft Ingredient ------------------------ */
-	@Mutation(() => IngredientDraftModel)
+	@Mutation(() => IngredientDraftModel, { name: 'recipeDraftsAdmin_resolveDraftIngredient' })
 	@Auth(Role.ADMIN)
 	resolveDraftIngredient(
 		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
@@ -108,7 +105,7 @@ export class RecipeDraftsResolver {
 	}
 
 	//* ---------------------------- Update ReviewNote --------------------------- */
-	@Mutation(() => AdminRecipeDraftModel)
+	@Mutation(() => AdminRecipeDraftModel, { name: 'recipeDraftsAdmin_updateReviewNote' })
 	@Auth(Role.ADMIN)
 	updateReviewNote(
 		@CurrentUser('userId') userId: string,
@@ -119,9 +116,7 @@ export class RecipeDraftsResolver {
 	}
 
 	//* ------------------------------ Reject Draft ------------------------------ */
-	@Mutation(() => AdminRecipeDraftModel, {
-		name: 'rejectRecipeDraft'
-	})
+	@Mutation(() => AdminRecipeDraftModel, { name: 'recipeDraftsAdmin_rejectDraft' })
 	@Auth(Role.ADMIN)
 	rejectRecipeDraft(
 		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,
@@ -132,7 +127,7 @@ export class RecipeDraftsResolver {
 	}
 
 	//* ------------------------------ Approve Draft ----------------------------- */
-	@Mutation(() => RecipeModel)
+	@Mutation(() => RecipeModel, { name: 'recipeDraftsAdmin_approveDraft' })
 	@Auth(Role.ADMIN)
 	approveRecipeDraft(
 		@Args('recipeDraftId', { type: () => String }) recipeDraftId: string,

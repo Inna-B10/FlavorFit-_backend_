@@ -20,10 +20,10 @@ export class OrdersResolver {
 		return (order.orderRecipes ?? []).map(or => or.recipe)
 	}
 
-	//* --------------------------- All Orders By UserId ------------------------- */
-	@Query(() => [OrderModel], { name: 'allOrdersByUserId' })
+	//* ---------------------------- Get All My Orders --------------------------- */
+	@Query(() => [OrderModel], { name: 'orders_getAllMyOrders' })
 	@Auth()
-	getOrdersByUserId(
+	getAllMyOrders(
 		@CurrentUser('userId') currentUserId: string,
 		@CurrentUser('role') role: Role,
 		@Args('userId', { nullable: true, type: () => String }) userId?: string
@@ -32,8 +32,8 @@ export class OrdersResolver {
 		return this.ordersService.getOrdersByUserId(targetUserId)
 	}
 
-	//* ------------------------------ Order By ID ------------------------------ */
-	@Query(() => OrderModel, { name: 'orderById' })
+	//* ----------------------------- Get Order By Id ---------------------------- */
+	@Query(() => OrderModel, { name: 'orders_getOrderById' })
 	@Auth()
 	getOrderById(
 		@CurrentUser('userId') currentUserId: string,
@@ -45,8 +45,8 @@ export class OrdersResolver {
 		return this.ordersService.getOrderById(targetUserId, orderId)
 	}
 
-	//* --------------------------- Order By Reference -------------------------- */
-	@Query(() => OrderModel, { name: 'orderByReference' })
+	//* ------------------------- Get Order By Reference ------------------------- */
+	@Query(() => OrderModel, { name: 'orders_getOrderByReference' })
 	@Auth()
 	getOrderByReference(
 		@CurrentUser('userId') currentUserId: string,
@@ -59,7 +59,7 @@ export class OrdersResolver {
 	}
 
 	//* ------------------------------ Create Order ------------------------------ */
-	@Mutation(() => OrderModel)
+	@Mutation(() => OrderModel, { name: 'orders_createOrder' })
 	@Auth()
 	createOrder(@CurrentUser('userId') userId: string, @Args('input') input: CreateOrderInput) {
 		return this.ordersService.createOrder(userId, input)
@@ -69,14 +69,15 @@ export class OrdersResolver {
 	/*                                    ADMIN                                   */
 	/* ========================================================================== */
 
-	@Query(() => [OrderModel], { name: 'allOrders' })
+	//* ----------------------------- Get All Orders ----------------------------- */
+	@Query(() => [OrderModel], { name: 'ordersAdmin_getAllOrders' })
 	@Auth(Role.ADMIN)
 	getAllOrders() {
 		return this.ordersService.getAllOrders()
 	}
 
-	//* ---------------------------- Delete Order By Id --------------------------- */
-	@Mutation(() => Boolean)
+	//* ------------------------------ Delete Order ------------------------------ */
+	@Mutation(() => Boolean, { name: 'ordersAdmin_deleteOrder' })
 	@Auth(Role.ADMIN)
 	async deleteOrder(@Args('orderId', { type: () => String }) orderId: string) {
 		await this.ordersService.deleteOrderById(orderId)

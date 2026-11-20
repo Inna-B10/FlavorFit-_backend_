@@ -10,7 +10,7 @@ import { UpdateProductInput } from './inputs/product/update-product.input'
 export class ProductsService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	// * ------------------------------- All Products ------------------------------ */
+	//* ---------------------------- Get All Products ---------------------------- */
 	async getAllProducts() {
 		return this.prisma.product.findMany({
 			include: {
@@ -24,7 +24,7 @@ export class ProductsService {
 	/*                                    ADMIN                                   */
 	/* ========================================================================== */
 
-	//* ------------------------------ Product ById ------------------------------ */
+	//* ---------------------------- Get Product By Id --------------------------- */
 	async getProductById(productId: string) {
 		const product = await this.prisma.product.findUnique({
 			where: {
@@ -41,7 +41,7 @@ export class ProductsService {
 		return product
 	}
 
-	//* -------------------------- Get Without Variants -------------------------- */
+	//* ---------------------- Get Products Without Variants --------------------- */
 	async getWithoutVariants() {
 		return this.prisma.product.findMany({
 			where: {

@@ -6,11 +6,8 @@ import { upsertNutritionFacts } from './helpers/recipe-nutrition.helper'
 import { applyStepChanges } from './helpers/recipe-steps.helper'
 import { syncRecipeTags } from './helpers/recipe-tags.helper'
 import { buildRecipesWhere, getOrderBy } from './helpers/recipe/build-recipes-query.helper'
-import { createRecipeHelper } from './helpers/recipe/create-recipe.helper'
-import { generateUniqueRecipeSlug } from './helpers/recipe/generate-recipe-slug.helper'
 import { checkRecipeExists, getRecipeFull } from './helpers/recipe/get-recipe.helper'
 import { patchRecipeCore } from './helpers/recipe/update-recipe.helper'
-import { CreateRecipeInput } from './inputs/recipe/create-recipe.input'
 import { RecipesQueryInput } from './inputs/recipe/get-recipes-query.input'
 import { UpdateRecipeInput } from './inputs/recipe/update-recipe.input'
 
@@ -19,7 +16,7 @@ export class RecipesService {
 	constructor(private readonly prisma: PrismaService) {}
 
 	//pagination, filter(category, searchTerm:title, description, ingredient=>productName), sorting (default by date, recommended by likes, popularity by views, by cookingTime)
-	//* ------------------------------- All Recipes ------------------------------ */
+	//* ----------------------------- Get All Recipes ---------------------------- */
 	async getAllRecipes(input: RecipesQueryInput) {
 		const page = Math.max(1, input.page ?? 1)
 		const limit = Math.min(50, Math.max(1, input.limit ?? 10)) // safety cap
@@ -38,7 +35,7 @@ export class RecipesService {
 		})
 	}
 
-	//* --------------------------------- By Slug -------------------------------- */
+	//* --------------------------- Get Recipe By Slug --------------------------- */
 	async getRecipeBySlug(slug: string) {
 		const recipe = await this.prisma.recipe.findUnique({
 			where: {
@@ -73,20 +70,7 @@ export class RecipesService {
 		return recipe
 	}
 
-	//* ------------------------------ Create Recipe ----------------------------- */
-	async createRecipe(userId: string, { ingredients, title, ...recipeData }: CreateRecipeInput) {
-		return this.prisma.$transaction(async tx => {
-			const slug = await generateUniqueRecipeSlug(tx, title)
-
-			return createRecipeHelper(tx, userId, slug, {
-				ingredients,
-				title,
-				...recipeData
-			})
-		})
-	}
-
-	// 	//* ------------------------------ Update Recipe ----------------------------- */
+	//* ------------------------------ Update Recipe ----------------------------- */
 	async updateRecipe(recipeId: string, input: UpdateRecipeInput) {
 		const shouldBumpIngredientsVersion =
 			input.addIngredients !== undefined ||

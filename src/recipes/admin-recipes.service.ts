@@ -1,12 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { rethrowPrismaKnownErrors } from 'src/common/prisma/prisma-errors'
 import { PrismaService } from 'src/prisma/prisma.service'
+import { createRecipeHelper } from './helpers/recipe/create-recipe.helper'
+import { generateUniqueRecipeSlug } from './helpers/recipe/generate-recipe-slug.helper'
+import { CreateRecipeInput } from './inputs/recipe/create-recipe.input'
 
 @Injectable()
 export class AdminRecipesService {
 	constructor(private readonly prisma: PrismaService) {}
 
-	//* ------------------------------- All Recipes ------------------------------ */
+	//* ----------------------------- Get All Recipes ---------------------------- */
 	async getAllRecipes() {
 		return this.prisma.recipe.findMany()
 		// ({
@@ -26,7 +29,8 @@ export class AdminRecipesService {
 		// 	}
 		// })
 	}
-	//* ------------------------------ Recipe By Id ------------------------------ */
+
+	//* ---------------------------- Get Recipe By Id ---------------------------- */
 	async getRecipeById(recipeId: string) {
 		const recipe = await this.prisma.recipe.findUnique({
 			where: {
@@ -58,6 +62,19 @@ export class AdminRecipesService {
 			throw new NotFoundException(`Recipe with ID ${recipeId} not found`)
 		}
 		return recipe
+	}
+
+	//* ------------------------------ Create Recipe ----------------------------- */
+	async createRecipe(userId: string, { ingredients, title, ...recipeData }: CreateRecipeInput) {
+		return this.prisma.$transaction(async tx => {
+			const slug = await generateUniqueRecipeSlug(tx, title)
+
+			return createRecipeHelper(tx, userId, slug, {
+				ingredients,
+				title,
+				...recipeData
+			})
+		})
 	}
 
 	//* ------------------------------ Delete Recipe ----------------------------- */

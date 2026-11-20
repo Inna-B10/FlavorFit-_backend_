@@ -12,14 +12,14 @@ export class ReactionsResolver {
 	constructor(private readonly reactionsService: ReactionsService) {}
 
 	//* ----------------------------- Create Comment ----------------------------- */
-	@Mutation(() => CommentModel)
+	@Mutation(() => CommentModel, { name: 'reactions_createComment' })
 	@Auth()
 	createComment(@CurrentUser('userId') userId: string, @Args('input') input: CreateCommentInput) {
 		return this.reactionsService.createComment(userId, input)
 	}
 
 	//* ------------------------------ Update Comment ----------------------------- */
-	@Mutation(() => CommentModel)
+	@Mutation(() => CommentModel, { name: 'reactions_updateComment' })
 	@Auth()
 	updateComment(
 		@CurrentUser('userId') userId: string,
@@ -31,7 +31,7 @@ export class ReactionsResolver {
 	}
 
 	//* ----------------------------- Delete Comment ----------------------------- */
-	@Mutation(() => CommentModel)
+	@Mutation(() => CommentModel, { name: 'reactions_deleteComment' })
 	@Auth()
 	deleteComment(
 		@CurrentUser('userId') userId: string,
@@ -42,7 +42,7 @@ export class ReactionsResolver {
 	}
 
 	//* ------------------------------- Toggle Like ------------------------------ */
-	@Mutation(() => ToggleLikeResponse)
+	@Mutation(() => ToggleLikeResponse, { name: 'reactions_toggleLike' })
 	@Auth()
 	toggleLike(
 		@CurrentUser('userId') userId: string,
