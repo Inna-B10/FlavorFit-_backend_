@@ -38,10 +38,12 @@ export class RecipesResolver {
 	@Mutation(() => RecipeModel, { name: 'recipes_updateRecipe' })
 	@Auth()
 	updateRecipe(
+		@CurrentUser('userId') userId: string,
+		@CurrentUser('role') userRole: Role,
 		@Args('recipeId', { type: () => String }) recipeId: string,
 		@Args('input') input: UpdateRecipeInput
 	) {
-		return this.recipesService.updateRecipe(recipeId, input)
+		return this.recipesService.updateRecipe(userId, userRole, recipeId, input)
 	}
 
 	/* ========================================================================== */
@@ -67,6 +69,20 @@ export class RecipesResolver {
 	@Auth(Role.ADMIN)
 	createRecipe(@CurrentUser('userId') userId: string, @Args('input') input: CreateRecipeInput) {
 		return this.adminRecipesService.createRecipe(userId, input)
+	}
+
+	//* ------------------------------ Update Recipe ----------------------------- */
+	@Mutation(() => RecipeModel, {
+		name: 'recipesAdmin_updateRecipe'
+	})
+	@Auth(Role.ADMIN)
+	updateRecipeAdmin(
+		@CurrentUser('userId') userId: string,
+		@CurrentUser('role') userRole: Role,
+		@Args('recipeId', { type: () => String }) recipeId: string,
+		@Args('input') input: UpdateRecipeInput
+	) {
+		return this.adminRecipesService.updateRecipe(userId, userRole, recipeId, input)
 	}
 
 	//* ------------------------------ Delete Recipe ----------------------------- */

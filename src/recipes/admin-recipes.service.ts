@@ -1,9 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { Role } from 'prisma/generated/enums'
 import { rethrowPrismaKnownErrors } from 'src/common/prisma/prisma-errors'
 import { PrismaService } from 'src/prisma/prisma.service'
 import { createRecipeHelper } from './helpers/recipe/create-recipe.helper'
 import { generateUniqueRecipeSlug } from './helpers/recipe/generate-recipe-slug.helper'
+import { checkRecipeEditPermission } from './helpers/recipe/get-recipe.helper'
+import { updateRecipeHelper } from './helpers/recipe/update-recipe.helper'
 import { CreateRecipeInput } from './inputs/recipe/create-recipe.input'
+import { UpdateRecipeInput } from './inputs/recipe/update-recipe.input'
 
 @Injectable()
 export class AdminRecipesService {
@@ -75,6 +79,21 @@ export class AdminRecipesService {
 				...recipeData
 			})
 		})
+	}
+
+	//* ------------------------------ Update Recipe ----------------------------- */
+	async updateRecipe(userId: string, userRole: Role, recipeId: string, input: UpdateRecipeInput) {
+		try {
+			return await this.prisma.$transaction(async tx => {
+				await checkRecipeEditPermission(tx, recipeId, userId, userRole)
+
+				return updateRecipeHelper(tx, recipeId, input)
+			})
+		} catch (e) {
+			rethrowPrismaKnownErrors(e, {
+				notFound: { type: 'recipe', id: recipeId }
+			})
+		}
 	}
 
 	//* ------------------------------ Delete Recipe ----------------------------- */

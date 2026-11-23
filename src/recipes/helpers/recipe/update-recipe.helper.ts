@@ -1,5 +1,10 @@
 import { Prisma } from 'prisma/generated/client'
 import { UpdateRecipeInput } from 'src/recipes/inputs/recipe/update-recipe.input'
+import { applyIngredientChanges } from '../recipe-ingredient.helper'
+import { upsertNutritionFacts } from '../recipe-nutrition.helper'
+import { applyStepChanges } from '../recipe-steps.helper'
+import { syncRecipeTags } from '../recipe-tags.helper'
+import { getRecipeFull } from './get-recipe.helper'
 
 //* ---------------------------- Build Recipe Patch ---------------------------- */
 export function buildRecipePatch(
@@ -32,4 +37,29 @@ export async function patchRecipeCore(
 		where: { recipeId },
 		data: patch
 	})
+}
+
+//* -------------------------- Update Recipe Helper -------------------------- */
+export async function updateRecipeHelper(
+	tx: Prisma.TransactionClient,
+	recipeId: string,
+	input: UpdateRecipeInput
+) {
+	const shouldBumpIngredientsVersion =
+		input.addIngredients !== undefined ||
+		input.updateIngredients !== undefined ||
+		input.deleteIngredientIds !== undefined
+
+	await patchRecipeCore(tx, recipeId, input, shouldBumpIngredientsVersion)
+
+	await syncRecipeTags(tx, recipeId, input.tags)
+	await upsertNutritionFacts(tx, recipeId, input.nutritionFacts)
+
+	if (shouldBumpIngredientsVersion) {
+		await applyIngredientChanges(tx, recipeId, input)
+	}
+
+	await applyStepChanges(tx, recipeId, input)
+
+	return getRecipeFull(tx, recipeId)
 }

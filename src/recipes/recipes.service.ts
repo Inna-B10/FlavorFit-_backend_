@@ -1,13 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { Role } from 'prisma/generated/enums'
 import { rethrowPrismaKnownErrors } from 'src/common/prisma/prisma-errors'
 import { PrismaService } from 'src/prisma/prisma.service'
-import { applyIngredientChanges } from './helpers/recipe-ingredient.helper'
-import { upsertNutritionFacts } from './helpers/recipe-nutrition.helper'
-import { applyStepChanges } from './helpers/recipe-steps.helper'
-import { syncRecipeTags } from './helpers/recipe-tags.helper'
 import { buildRecipesWhere, getOrderBy } from './helpers/recipe/build-recipes-query.helper'
-import { checkRecipeExists, getRecipeFull } from './helpers/recipe/get-recipe.helper'
-import { patchRecipeCore } from './helpers/recipe/update-recipe.helper'
+import { checkRecipeEditPermission } from './helpers/recipe/get-recipe.helper'
+import { updateRecipeHelper } from './helpers/recipe/update-recipe.helper'
 import { RecipesQueryInput } from './inputs/recipe/get-recipes-query.input'
 import { UpdateRecipeInput } from './inputs/recipe/update-recipe.input'
 
@@ -71,24 +68,12 @@ export class RecipesService {
 	}
 
 	//* ------------------------------ Update Recipe ----------------------------- */
-	async updateRecipe(recipeId: string, input: UpdateRecipeInput) {
-		const shouldBumpIngredientsVersion =
-			input.addIngredients !== undefined ||
-			input.updateIngredients !== undefined ||
-			input.deleteIngredientIds !== undefined
-
+	async updateRecipe(userId: string, userRole: Role, recipeId: string, input: UpdateRecipeInput) {
 		try {
 			return await this.prisma.$transaction(async tx => {
-				await checkRecipeExists(tx, recipeId)
-				await patchRecipeCore(tx, recipeId, input, shouldBumpIngredientsVersion)
-				await syncRecipeTags(tx, recipeId, input.tags)
-				await upsertNutritionFacts(tx, recipeId, input.nutritionFacts)
-				if (shouldBumpIngredientsVersion) {
-					await applyIngredientChanges(tx, recipeId, input)
-				}
-				await applyStepChanges(tx, recipeId, input)
+				await checkRecipeEditPermission(tx, recipeId, userId, userRole)
 
-				return getRecipeFull(tx, recipeId)
+				return updateRecipeHelper(tx, recipeId, input)
 			})
 		} catch (e) {
 			rethrowPrismaKnownErrors(e, {

@@ -10,11 +10,24 @@ export async function applyIngredientChanges(
 	recipeId: string,
 	input: UpdateRecipeInput
 ) {
-	// delete ingredients (if provided)
+	// delete ingredients
 	if (input.deleteIngredientIds?.length) {
-		await tx.ingredient.deleteMany({
-			where: { recipeId, ingredientId: { in: input.deleteIngredientIds } }
+		if (new Set(input.deleteIngredientIds).size !== input.deleteIngredientIds.length) {
+			throw new BadRequestException('Duplicate ingredient IDs are not allowed')
+		}
+
+		const result = await tx.ingredient.deleteMany({
+			where: {
+				recipeId,
+				ingredientId: { in: input.deleteIngredientIds }
+			}
 		})
+
+		if (result.count !== input.deleteIngredientIds.length) {
+			throw new BadRequestException(
+				'Some ingredients were not found or do not belong to this recipe'
+			)
+		}
 	}
 
 	// update ingredients (patch existing rows)

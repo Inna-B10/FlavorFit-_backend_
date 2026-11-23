@@ -1,17 +1,25 @@
-import { NotFoundException } from '@nestjs/common'
-import { Prisma } from 'prisma/generated/client'
+import { ForbiddenException, NotFoundException } from '@nestjs/common'
+import { Prisma, Role } from 'prisma/generated/client'
 
-//* --------------------------- Check Recipe Exists --------------------------- */
-export async function checkRecipeExists(
+//* ------------------------- Check Recipe Ownership ------------------------- */
+export async function checkRecipeEditPermission(
 	tx: Prisma.TransactionClient,
-	recipeId: string
+	recipeId: string,
+	userId: string,
+	userRole: Role
 ): Promise<void> {
-	const exists = await tx.recipe.findUnique({
+	const recipe = await tx.recipe.findUnique({
 		where: { recipeId },
-		select: { recipeId: true }
+		select: { userId: true }
 	})
 
-	if (!exists) throw new NotFoundException(`Recipe with ID '${recipeId}' not found`)
+	if (!recipe) {
+		throw new NotFoundException(`Recipe with ID '${recipeId}' not found`)
+	}
+
+	if (recipe.userId !== userId && userRole !== Role.ADMIN) {
+		throw new ForbiddenException('You are not allowed to edit this recipe')
+	}
 }
 
 //* ------------------------------ Get Recipe Full ----------------------------- */
