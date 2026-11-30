@@ -15,7 +15,9 @@ import {
 	ValidateNested
 } from 'class-validator'
 import { Trim } from 'src/common/class-transformer/string.decorators'
+
 import { Difficulty, DishType } from 'src/graphql/graphql.enums'
+import { RecipeImageInput } from '../images/recipe-image.input'
 import {
 	CreateIngredientDraftInput,
 	CreateIngredientInput
@@ -85,6 +87,14 @@ export class RecipeBaseInput {
 	@ValidateNested({ each: true })
 	@Type(() => CreateRecipeStepInput)
 	recipeSteps!: CreateRecipeStepInput[]
+
+	@Field(() => [RecipeImageInput])
+	@IsArray()
+	@ArrayMinSize(1)
+	@ArrayMaxSize(3)
+	@ValidateNested({ each: true })
+	@Type(() => RecipeImageInput)
+	images: RecipeImageInput[]
 }
 
 @InputType()

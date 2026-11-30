@@ -1,6 +1,7 @@
 import { Field, HideField, Int, ObjectType } from '@nestjs/graphql'
 import { Difficulty, DishType, RecipeDraftStatus } from 'src/graphql/graphql.enums'
 import { UserModel } from 'src/users/models/user-profile.model'
+import { RecipeDraftImageModel } from './images/recipe-image.model'
 import { IngredientDraftModel } from './ingredient.model'
 import { NutritionFactDraftModel } from './nutrition-facts.model'
 import { RecipeStepDraftModel } from './recipe-step.model'
@@ -63,6 +64,9 @@ export class RecipeDraftModel {
 
 	@Field(() => NutritionFactDraftModel, { nullable: true })
 	nutritionFacts?: NutritionFactDraftModel
+
+	@Field(() => [RecipeDraftImageModel])
+	images: RecipeDraftImageModel[]
 
 	@Field()
 	createdAt!: Date

@@ -14,6 +14,8 @@ model RecipeDraft {
   // чтобы не делать DraftTag таблицу
   tags String[] @default([]) @map("tags")
 
+  images RecipeDraftImage[] // onDelete: Cascade
+
   status RecipeDraftStatus @default(PENDING)
 
   reviewNoteUpdatedAt DateTime? @map("review_note_updated_at")
@@ -76,6 +78,7 @@ model RecipeStepDraft {
   stepNumber Int                    @map("step_number")
   title      String?
   content    String
+  images     RecipeStepDraftImage[] // onDelete: Cascade
 
   recipeDraftId String      @map("recipe_draft_id")
   recipeDraft   RecipeDraft @relation(fields: [recipeDraftId], references: [recipeDraftId], onDelete: Cascade)
@@ -103,4 +106,37 @@ model NutritionFactDraft {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("nutrition_fact_drafts")
+}
+
+model RecipeDraftImage {
+  recipeDraftImageId String @id @default(cuid()) @map("recipe_draft_image_id")
+
+  imgUrl      String @map("img_url")
+  imgBlobPath String @map("img_blob_path")
+  imgPosition Int    @default(0) @map("img_position")
+
+  recipeDraftId String      @map("recipe_draft_id")
+  recipeDraft   RecipeDraft @relation(fields: [recipeDraftId], references: [recipeDraftId], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([recipeDraftId, imgPosition])
+  @@map("recipe_draft_images")
+}
+
+model RecipeStepDraftImage {
+  recipeStepDraftImageId String @id @default(cuid()) @map("recipe_step_draft_image_id")
+
+  imgUrl      String @map("img_url")
+  imgBlobPath String @map("img_blob_path")
+
+  recipeStepDraftId String          @map("recipe_step_draft_id")
+  recipeStepDraft   RecipeStepDraft @relation(fields: [recipeStepDraftId], references: [recipeStepDraftId], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([recipeStepDraftId])
+  @@map("recipe_step_draft_images")
 }

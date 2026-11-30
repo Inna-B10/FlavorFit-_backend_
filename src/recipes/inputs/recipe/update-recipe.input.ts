@@ -2,6 +2,7 @@ import { Field, InputType, Int } from '@nestjs/graphql'
 import { Type } from 'class-transformer'
 import {
 	ArrayMaxSize,
+	ArrayMinSize,
 	IsArray,
 	IsEnum,
 	IsInt,
@@ -15,6 +16,7 @@ import {
 } from 'class-validator'
 import { IsCuid, Trim } from 'src/common/class-transformer/string.decorators'
 import { Difficulty, DishType } from 'src/graphql/graphql.enums'
+import { RecipeImageInput } from '../images/recipe-image.input'
 import { CreateIngredientInput } from '../ingredient/create-ingredient.input'
 import { UpdateIngredientInput } from '../ingredient/update-ingredient.input'
 import { NutritionFactsInput } from '../nutrition-facts.input'
@@ -127,4 +129,13 @@ export class UpdateRecipeInput {
 	@IsCuid({ each: true })
 	@ArrayMaxSize(100)
 	deleteStepIds?: string[]
+
+	@Field(() => [RecipeImageInput], { nullable: true })
+	@IsOptional()
+	@IsArray()
+	@ArrayMinSize(1)
+	@ArrayMaxSize(3)
+	@ValidateNested({ each: true })
+	@Type(() => RecipeImageInput)
+	images?: RecipeImageInput[]
 }

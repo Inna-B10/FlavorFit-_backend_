@@ -1,6 +1,8 @@
 import { Field, InputType } from '@nestjs/graphql'
+import { Type } from 'class-transformer'
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator'
 import { Trim } from 'src/common/class-transformer/string.decorators'
+import { RecipeStepImageInput } from '../images/recipe-step-image.input'
 
 @InputType()
 export class CreateRecipeStepInput {
@@ -18,4 +20,9 @@ export class CreateRecipeStepInput {
 	@MinLength(1, { message: 'Content is too short' })
 	@MaxLength(2000, { message: 'Content is too long' })
 	content: string
+
+	@Field(() => RecipeStepImageInput, { nullable: true })
+	@IsOptional()
+	@Type(() => RecipeStepImageInput)
+	images?: RecipeStepImageInput
 }

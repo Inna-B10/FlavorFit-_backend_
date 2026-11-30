@@ -2,6 +2,7 @@ import { Field, Int, ObjectType } from '@nestjs/graphql'
 import { Difficulty, DishType } from 'src/graphql/graphql.enums'
 import { UserModel } from 'src/users/models/user-profile.model'
 import { CommentModel } from '../reactions/models/comment.model'
+import { RecipeImageModel } from './images/recipe-image.model'
 import { IngredientModel } from './ingredient.model'
 import { NutritionFactsModel } from './nutrition-facts.model'
 import { RecipeStepModel } from './recipe-step.model'
@@ -59,4 +60,7 @@ export class RecipeModel {
 
 	@Field(() => Int)
 	ingredientsVersion: number
+
+	@Field(() => [RecipeImageModel])
+	images: RecipeImageModel[]
 }

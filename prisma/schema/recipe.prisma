@@ -18,6 +18,7 @@ model Recipe {
   tags           RecipeTag[]
   nutritionFacts NutritionFact?
 
+  images RecipeImage[] //onDelete: Cascade
 
   isOrderable Boolean   @default(true) @map("is_orderable")
   deletedAt   DateTime? @map("deleted_at")
@@ -66,6 +67,7 @@ model RecipeStep {
   stepNumber   Int               @map("step_number")
   title        String?
   content      String
+  images       RecipeStepImage[] // onDelete: Cascade
 
   recipe   Recipe @relation(fields: [recipeId], references: [recipeId], onDelete: Cascade)
   recipeId String @map("recipe_id")
@@ -105,4 +107,37 @@ model RecipeTag {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("recipe_tags")
+}
+
+model RecipeImage {
+  recipeImageId String @id @default(cuid()) @map("recipe_image_id")
+
+  imgUrl      String @map("img_url")
+  imgBlobPath String @map("img_blob_path")
+  imgPosition Int    @default(0) @map("img_position")
+
+  recipeId String @map("recipe_id")
+  recipe   Recipe @relation(fields: [recipeId], references: [recipeId], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([recipeId, imgPosition])
+  @@map("recipe_images")
+}
+
+model RecipeStepImage {
+  recipeStepImageId String @id @default(cuid()) @map("recipe_step_image_id")
+
+  imgUrl      String @map("img_url")
+  imgBlobPath String @map("img_blob_path")
+
+  recipeStepId String     @map("recipe_step_id")
+  recipeStep   RecipeStep @relation(fields: [recipeStepId], references: [recipeStepId], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([recipeStepId])
+  @@map("recipe_step_images")
 }
