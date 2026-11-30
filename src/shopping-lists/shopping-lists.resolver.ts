@@ -1,6 +1,6 @@
 import { Args, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql'
-import { Role } from 'prisma/generated/enums'
 import { Auth } from 'src/auth/decorators/auth.decorator'
+import { Role } from 'src/graphql/graphql.enums'
 import { RecipeInShoppingListInput } from './inputs/recipe-in-shopping-list.input'
 import { ShoppingListModel } from './models/shopping-list.model'
 import { ShoppingListsService } from './shopping-lists.service'

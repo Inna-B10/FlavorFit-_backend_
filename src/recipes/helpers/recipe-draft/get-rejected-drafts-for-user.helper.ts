@@ -1,6 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import { Prisma } from 'prisma/generated/client'
-import { RecipeDraftStatus } from 'src/graphql/graphql.enums'
+import { RecipeDraftStatus } from 'prisma/generated/enums'
 
 export async function getRejectedRecipeDraftForAuthor(
 	tx: Prisma.TransactionClient,

@@ -18,6 +18,10 @@ model Recipe {
   tags           RecipeTag[]
   nutritionFacts NutritionFact?
 
+
+  isOrderable Boolean   @default(true) @map("is_orderable")
+  deletedAt   DateTime? @map("deleted_at")
+
   user   User   @relation(fields: [userId], references: [userId])
   userId String @map("user_id")
 
@@ -27,8 +31,8 @@ model Recipe {
 
   recipeDraft RecipeDraft?
 
-  listRecipes     ShoppingListRecipe[]
-  listItemSources ShoppingListItemSource[]
+  listRecipes     ShoppingListRecipe[] //onDelete: Restrict
+  listItemSources ShoppingListItemSource[] //onDelete: Restrict
   orderRecipes    OrderRecipe[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -58,8 +62,8 @@ model Ingredient {
 }
 
 model RecipeStep {
-  recipeStepId String  @id @default(cuid()) @map("recipe_steps_id")
-  stepNumber   Int     @map("step_number")
+  recipeStepId String            @id @default(cuid()) @map("recipe_steps_id")
+  stepNumber   Int               @map("step_number")
   title        String?
   content      String
 

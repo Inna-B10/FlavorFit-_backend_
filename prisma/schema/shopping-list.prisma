@@ -49,7 +49,7 @@ model ShoppingListItemSource {
   listItem   ShoppingListItem @relation(fields: [listItemId], references: [listItemId], onDelete: Cascade)
 
   recipeId String @map("recipe_id")
-  recipe   Recipe @relation(fields: [recipeId], references: [recipeId], onDelete: Cascade)
+  recipe   Recipe @relation(fields: [recipeId], references: [recipeId], onDelete: Restrict)
 
   // which recipe-ingredients version was used when creating this source
   ingredientsVersionUsed Int @default(1) @map("ingredients_version_used")
@@ -74,7 +74,7 @@ model ShoppingListRecipe {
   list   ShoppingList @relation(fields: [listId], references: [listId], onDelete: Cascade)
 
   recipeId String @map("recipe_id")
-  recipe   Recipe @relation(fields: [recipeId], references: [recipeId], onDelete: Cascade)
+  recipe   Recipe @relation(fields: [recipeId], references: [recipeId], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

@@ -14,7 +14,8 @@ import {
 	MinLength,
 	ValidateNested
 } from 'class-validator'
-import { Difficulty, DishType } from 'prisma/generated/enums'
+
+import { Difficulty, DishType } from 'src/graphql/graphql.enums'
 import { Trim } from 'src/common/class-transformer/string.decorators'
 import { CreateIngredientDraftInput } from '../ingredient/create-ingredient.input'
 import { NutritionFactsInput } from '../nutrition-facts.input'

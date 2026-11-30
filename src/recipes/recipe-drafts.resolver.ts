@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql'
-import { Role } from 'prisma/generated/enums'
 import { Auth } from 'src/auth/decorators/auth.decorator'
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator'
+import { Role } from 'src/graphql/graphql.enums'
 import { AdminRecipeDraftsService } from './admin-recipe-drafts.service'
 import { CreateRecipeDraftInput } from './inputs/recipe/create-recipe.input'
 import { RecipeDraftsQueryInput } from './inputs/recipe/get-recipe-drafts-query.input'
